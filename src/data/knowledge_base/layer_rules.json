@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "description": "Правила по слоям одежды для ТР ТС 017/2011",
+  "last_updated": "2026-07-30",
+  "rules": {
+    "1": {
+      "name": "Первый слой",
+      "certification_type": "certification",
+      "test_environment": "water",
+      "formaldehyde_norm": 75,
+      "appendix_2_applicable": true,
+      "appendix_3_applicable": true,
+      "appendix_4_applicable": true,
+      "special_notes": [
+        "Непосредственный контакт с кожей человека",
+        "Для купальных и аналогичных изделий устойчивость окраски к стирке, поту и морской воде - не менее 4 баллов"
+      ]
+    },
+    "2": {
+      "name": "Второй слой",
+      "certification_type": "declaration",
+      "test_environment": "water",
+      "formaldehyde_norm": 300,
+      "appendix_2_applicable": true,
+      "appendix_3_applicable": true,
+      "appendix_4_applicable": true,
+      "special_notes": [
+        "Ограниченный контакт с кожей человека",
+        "Устойчивость окраски к стирке, поту, сухому трению и дистиллированной воде - не менее 3 баллов"
+      ]
+    },
+    "3": {
+      "name": "Третий слой",
+      "certification_type": "declaration",
+      "test_environment": "air",
+      "formaldehyde_norm": 300,
+      "appendix_2_applicable": true,
+      "appendix_3_applicable": true,
+      "appendix_4_applicable": false,
+      "special_notes": [
+        "Предназначены для надевания поверх одежды второго слоя",
+        "Контроль миграции вредных веществ в воздушной среде"
+      ]
+    },
+    "not_applicable": {
+      "name": "Не применимо",
+      "certification_type": "depends_on_product",
+      "test_environment": "depends_on_product",
+      "formaldehyde_norm": null,
+      "appendix_2_applicable": false,
+      "appendix_3_applicable": false,
+      "appendix_4_applicable": false,
+      "special_notes": [
+        "Для групп продукции, где слой не определяется (обувь, кожа, ковры и т.д.)"
+      ]
+    }
+  }
+}

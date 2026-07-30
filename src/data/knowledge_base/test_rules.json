@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "description": "Правила подбора показателей испытаний для продукции легкой промышленности по ТР ТС 017/2011",
+  "last_updated": "2026-07-30",
+  "rules": [
+    {
+      "id": "rule_001",
+      "condition": {
+        "group": "textile",
+        "layer": 1
+      },
+      "result": {
+        "tests": [
+          "hygroscopicity",
+          "air_permeability",
+          "electrostatic_field",
+          "formaldehyde_75",
+          "chemical_water_environment"
+        ],
+        "environment": "water",
+        "certification_type": "certification"
+      },
+      "description": "Текстиль и одежда 1-го слоя"
+    }
+  ]
+}

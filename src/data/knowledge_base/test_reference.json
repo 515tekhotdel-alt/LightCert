@@ -1,0 +1,151 @@
+{
+  "version": "1.0.0",
+  "description": "Справочник показателей испытаний с расшифровкой",
+  "last_updated": "2026-07-30",
+  "tests": {
+    "hygroscopicity": {
+      "name": "Гигроскопичность",
+      "unit": "%",
+      "appendix": 2,
+      "description": "Способность материала поглощать влагу из окружающей среды",
+      "norm_for_layer": {
+        "1": {"value": 6, "operator": "not_less"},
+        "2": {"value": "not_determined", "operator": "none"},
+        "3": {"value": "not_determined", "operator": "none"}
+      }
+    },
+    "air_permeability": {
+      "name": "Воздухопроницаемость",
+      "unit": "дм³/м²·с",
+      "appendix": 2,
+      "description": "Способность материала пропускать воздух",
+      "norm_for_layer": {
+        "1": {"value": 100, "operator": "not_less"},
+        "2": {"value": 60, "operator": "not_less"},
+        "3": {"value": 60, "operator": "not_less", "note": "только для подкладки"}
+      }
+    },
+    "electrostatic_field": {
+      "name": "Уровень напряженности электростатического поля",
+      "unit": "кВ/м",
+      "appendix": 2,
+      "description": "Электрическое поле на поверхности изделия",
+      "norm": {"value": 15, "operator": "not_more"}
+    },
+    "formaldehyde_75": {
+      "name": "Содержание свободного формальдегида",
+      "unit": "мкг/г",
+      "appendix": 2,
+      "description": "Для одежды 1-го слоя, внутренних слоев обуви, домашней и пляжной обуви",
+      "norm": {"value": 75, "operator": "not_more"}
+    },
+    "formaldehyde_300": {
+      "name": "Содержание свободного формальдегида",
+      "unit": "мкг/г",
+      "appendix": 2,
+      "description": "Для одежды 2-го и 3-го слоев, остальных изделий",
+      "norm": {"value": 300, "operator": "not_more"}
+    },
+    "chemical_water_environment": {
+      "name": "Химические показатели (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": 3,
+      "description": "Миграция вредных химических веществ в водную среду (для 1-го и 2-го слоев)"
+    },
+    "chemical_air_environment": {
+      "name": "Химические показатели (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": 3,
+      "description": "Миграция вредных химических веществ в воздушную среду (для 3-го слоя и других изделий)"
+    },
+    "volatile_substances": {
+      "name": "Летучие химические вещества",
+      "unit": "мг/м³",
+      "appendix": 4,
+      "description": "Выделение летучих веществ от текстильно-вспомогательных веществ (для 1-го и 2-го слоев)"
+    },
+    "color_fastness_dry": {
+      "name": "Устойчивость окраски к сухому трению",
+      "unit": "балл",
+      "appendix": "2, 6, 8",
+      "description": "Стойкость окраски при сухом трении",
+      "norm": {"value": 4, "operator": "not_less"}
+    },
+    "color_fastness_wet": {
+      "name": "Устойчивость окраски к мокрому трению",
+      "unit": "балл",
+      "appendix": "6, 8",
+      "description": "Стойкость окраски при мокром трении",
+      "norm": {"value": 3, "operator": "not_less"}
+    },
+    "color_fastness_sweat": {
+      "name": "Устойчивость окраски к поту",
+      "unit": "балл",
+      "appendix": "2, 6, 8",
+      "description": "Стойкость окраски к воздействию пота",
+      "norm": {"value": 3, "operator": "not_less"}
+    },
+    "color_fastness_washing": {
+      "name": "Устойчивость окраски к стирке",
+      "unit": "балл",
+      "appendix": 2,
+      "description": "Стойкость окраски при стирке",
+      "norm_for_layer": {
+        "1": {"value": 4, "operator": "not_less"},
+        "2": {"value": 3, "operator": "not_less"},
+        "3": {"value": 3, "operator": "not_less"}
+      }
+    },
+    "sole_attachment_strength": {
+      "name": "Прочность крепления подошвы",
+      "unit": "Н/см",
+      "appendix": 5,
+      "description": "Прочность соединения подошвы с верхом обуви"
+    },
+    "heel_attachment_strength": {
+      "name": "Прочность крепления каблука",
+      "unit": "Н",
+      "appendix": 5,
+      "description": "Прочность крепления каблука к обуви",
+      "norm": {"value": 850, "operator": "not_less"}
+    },
+    "sole_bending_resistance": {
+      "name": "Стойкость подошвы к многократному изгибу",
+      "unit": "циклы",
+      "appendix": 5,
+      "description": "Для обуви для игровых видов спорта"
+    },
+    "sole_impact_strength": {
+      "name": "Ударная прочность подошвы",
+      "unit": "Дж",
+      "appendix": 5,
+      "description": "Для обуви для игровых видов спорта"
+    },
+    "footwear_flexibility": {
+      "name": "Гибкость обуви",
+      "unit": "Н (Н/см)",
+      "appendix": 5,
+      "description": "Для дорожной, домашней, пляжной обуви"
+    },
+    "waterproof": {
+      "name": "Водонепроницаемость",
+      "unit": "сухая поверхность",
+      "appendix": 5,
+      "description": "Внутренняя поверхность обуви должна быть сухой"
+    },
+    "chromium_vi": {
+      "name": "Массовая доля водовымываемого хрома (VI)",
+      "unit": "мг/кг",
+      "appendix": 8,
+      "description": "Для кожи, меха",
+      "norm": {"value": 3.0, "operator": "not_more"}
+    },
+    "free_sulfuric_acid": {
+      "name": "Массовая доля свободной серной кислоты",
+      "unit": "%",
+      "appendix": "6, 8",
+      "description": "Для валяной обуви и войлочных изделий",
+      "norm": {"value": 0.7, "operator": "not_more"}
+    }
+  }
+}

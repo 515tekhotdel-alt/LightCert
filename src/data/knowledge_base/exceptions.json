@@ -1,0 +1,115 @@
+{
+  "version": "1.0.0",
+  "description": "Исключения из общих правил ТР ТС 017/2011",
+  "last_updated": "2026-07-30",
+  "exceptions": [
+    {
+      "id": "exc_001",
+      "condition": {
+        "group": "textile",
+        "layer": 1,
+        "type": "sport"
+      },
+      "excluded_tests": ["hygroscopicity"],
+      "reason": "Спортивное назначение (п. 1 Примечаний к Приложению 2)",
+      "note": "При этом обязательно указание спортивного назначения на маркировке изделий"
+    },
+    {
+      "id": "exc_002",
+      "condition": {
+        "group": "textile",
+        "type": "table_linen"
+      },
+      "excluded_tests": ["hygroscopicity"],
+      "reason": "Столовое и кухонное белье (п. 1 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_003",
+      "condition": {
+        "group": "textile",
+        "type": "dining_and_kitchen_linen"
+      },
+      "excluded_tests": ["hygroscopicity"],
+      "reason": "Белье столовое и кухонное (п. 1 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_004",
+      "condition": {
+        "group": "textile",
+        "design": "high_air_permeability"
+      },
+      "excluded_tests": ["air_permeability"],
+      "reason": "По конструкции или структуре материала предполагается высокая воздухопроницаемость (сарафаны, юбки, жилеты, ажурные, сетчатые материалы)",
+      "note": "п. 2 Примечаний к Приложению 2"
+    },
+    {
+      "id": "exc_005",
+      "condition": {
+        "group": "textile",
+        "design": "air_exchange_elements"
+      },
+      "excluded_tests": ["air_permeability"],
+      "reason": "Изделия, имеющие конструктивные элементы, обеспечивающие воздухообмен (п. 2 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_006",
+      "condition": {
+        "group": "textile",
+        "layer": 3,
+        "type": "overalls_and_trousers_autumn_winter"
+      },
+      "excluded_tests": ["air_permeability"],
+      "reason": "Полукомбинезоны и брюки осенне-зимнего ассортимента (п. 2 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_007",
+      "condition": {
+        "group": "textile",
+        "type": "hosiery"
+      },
+      "excluded_tests": ["air_permeability"],
+      "reason": "Чулочно-носочные изделия (в том числе зимние) (п. 2 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_008",
+      "condition": {
+        "group": "textile",
+        "type": "corsetry"
+      },
+      "excluded_tests": ["air_permeability"],
+      "reason": "Корсетные изделия (п. 2 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_009",
+      "condition": {
+        "group": "textile",
+        "type": "blankets_and_pillows"
+      },
+      "excluded_tests": ["air_permeability"],
+      "reason": "Одеяла и подушки (п. 2 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_010",
+      "condition": {
+        "group": "textile",
+        "type": "table_and_kitchen_linen"
+      },
+      "excluded_tests": ["air_permeability"],
+      "reason": "Белье столовое и кухонное (п. 2 Примечаний к Приложению 2)"
+    },
+    {
+      "id": "exc_011",
+      "condition": {
+        "group": "textile",
+        "fabric_type": "denim_dark"
+      },
+      "adjustments": {
+        "color_fastness_washing": -1,
+        "color_fastness_sweat": -1,
+        "color_fastness_dry": -1
+      },
+      "reason": "Джинсовые ткани темного тона, окрашенные темными натуральными красителями (п. 5 Статьи 5)",
+      "note": "Допускается снижение окраски на 1 балл"
+    }
+  ]
+}
