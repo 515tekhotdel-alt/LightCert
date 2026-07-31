@@ -182,8 +182,49 @@ class RulesEngine:
                             test_ids.add(test_id)
                             req = self._create_test_requirement(test_id, environment)
                             if req:
+                                req.environment = None
                                 requirements.append(req)
                                 logger.info(f"    Added base test: {test_id}")
+                        continue
+
+                    # Состав сырья - без среды
+                    if test_id == "composition_check":
+                        if test_id not in test_ids:
+                            test_ids.add(test_id)
+                            req = TestRequirement(
+                                id=test_id,
+                                name="Состав сырья",
+                                unit="",
+                                appendix="ст.11 п.2",
+                                description="Соответствие фактического процентного состава сырья указанному в маркировке",
+                                environment=None,
+                                category="other"
+                            )
+                            requirements.append(req)
+                            logger.info(f"    Added composition_check")
+                        continue
+
+                    # Индекс токсичности и интенсивность запаха - без среды
+                    if test_id in ["toxicity_index_water", "toxicity_index_air", "odor_intensity"]:
+                        if test_id not in test_ids:
+                            test_ids.add(test_id)
+                            req = self._create_test_requirement(test_id, environment)
+                            if req:
+                                req.environment = None
+                                requirements.append(req)
+                                logger.info(f"    Added test: {test_id}")
+                        continue
+
+                    # Устойчивость окраски - без среды
+                    if test_id in ["color_fastness_sweat", "color_fastness_water",
+                                   "color_fastness_washing", "color_fastness_dry", "color_fastness_wet"]:
+                        if test_id not in test_ids:
+                            test_ids.add(test_id)
+                            req = self._create_test_requirement(test_id, environment)
+                            if req:
+                                req.environment = None
+                                requirements.append(req)
+                                logger.info(f"    Added test: {test_id}")
                         continue
 
                     if test_id not in test_ids:

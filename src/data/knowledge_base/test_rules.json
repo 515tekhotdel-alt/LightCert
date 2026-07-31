@@ -22,7 +22,8 @@
           "odor_intensity",
           "color_fastness_sweat",
           "color_fastness_washing",
-          "color_fastness_dry"
+          "color_fastness_dry",
+          "composition_check"
         ],
         "environment": "water",
         "certification_type": "certification"
@@ -48,7 +49,8 @@
           "color_fastness_sweat",
           "color_fastness_water",
           "color_fastness_washing",
-          "color_fastness_dry"
+          "color_fastness_dry",
+          "composition_check"
         ],
         "environment": "water",
         "certification_type": "declaration"
@@ -73,7 +75,8 @@
           "color_fastness_sweat",
           "color_fastness_water",
           "color_fastness_washing",
-          "color_fastness_dry"
+          "color_fastness_dry",
+          "composition_check"
         ],
         "environment": "air",
         "certification_type": "declaration"

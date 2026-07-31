@@ -4,7 +4,6 @@ UI компоненты для Streamlit
 
 import streamlit as st
 from typing import List, Optional, Dict, Any, Callable
-from streamlit_searchbox import st_searchbox
 
 
 def render_sidebar(loader) -> None:
@@ -44,30 +43,49 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        # Функция поиска для st_searchbox
-        def search_products(searchterm: str) -> List[str]:
-            if not searchterm or len(searchterm) < 2:
-                return []
+        # Инициализация состояния для поля ввода
+        if "product_name_input" not in st.session_state:
+            st.session_state.product_name_input = ""
+        if "selected_product" not in st.session_state:
+            st.session_state.selected_product = ""
 
-            searchterm_lower = searchterm.lower()
-            results = []
+        # Если есть выбранное значение из кнопки, обновляем поле
+        if st.session_state.selected_product:
+            st.session_state.product_name_input = st.session_state.selected_product
+            st.session_state.selected_product = ""
+
+        # Поле ввода с автоподсказками через text_input + кнопки
+        product_name = st.text_input(
+            "📝 Наименование продукции",
+            value=st.session_state.product_name_input,
+            placeholder="Начните вводить название...",
+            key="product_name_input",
+            help="Введите название продукции. Система предложит варианты."
+        )
+
+        # Показываем подсказки при вводе 2+ символов
+        if product_name and len(product_name) >= 2:
+            searchterm_lower = product_name.lower()
+            suggestions = []
             for keyword in all_keywords:
                 if searchterm_lower in keyword.lower():
-                    results.append(keyword)
-                    if len(results) >= 20:
+                    suggestions.append(keyword)
+                    if len(suggestions) >= 10:
                         break
-            results.sort(key=lambda x: len(x))
-            return results
 
-        product_name = st_searchbox(
-            search_products,
-            placeholder="Начните вводить название...",
-            label="📝 Наименование продукции",
-            key="product_searchbox",
-            debounce=200,
-            clear_on_submit=False,
-            edit_after_submit="new-query"
-        )
+            if suggestions:
+                st.caption("💡 Возможные варианты:")
+                for i, suggestion in enumerate(suggestions[:10]):
+                    # Используем хеш для уникального ключа
+                    button_key = f"suggest_btn_{i}_{hash(suggestion)}"
+                    if st.button(
+                        suggestion,
+                        key=button_key,
+                        use_container_width=True,
+                        type="secondary"
+                    ):
+                        st.session_state.selected_product = suggestion
+                        st.rerun()
 
         # Показываем предполагаемую категорию
         if product_name and len(product_name) > 2:
@@ -95,11 +113,9 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
         group_options = dict(GROUP_NAMES_RU)
 
         # Если группа определена автоматически, ставим её первой
-        default_index = 0
+        group_keys = list(group_options.keys())
         if auto_group and auto_group in group_options:
             group_keys = [auto_group] + [k for k in group_options.keys() if k != auto_group]
-        else:
-            group_keys = list(group_options.keys())
 
         group = st.selectbox(
             "🏷️ Группа продукции",
@@ -125,7 +141,6 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
         else:
             layer = None
             st.info("Для данной группы слой не определяется")
-
 
     with col3:
         from src.ui.translations import MATERIAL_OPTIONS

@@ -123,7 +123,6 @@ def process_product():
             try:
                 result = engine.process(product_data)
 
-                # Добавляем все требования (extend - объединение, а не пересечение)
                 all_requirements.extend(result.requirements)
                 all_notes.update(result.notes)
                 all_exceptions.update(result.exceptions_applied)
@@ -135,14 +134,10 @@ def process_product():
                     all_layers.add(result.layer.value)
                 all_materials.append(material)
 
-                # Логирование для отладки
-                st.write(f"Материал: {MATERIAL_OPTIONS[material]}, требований: {len(result.requirements)}")
-
             except Exception as e:
                 st.error(f"❌ Ошибка при обработке материала {MATERIAL_OPTIONS[material]}: {e}")
 
     if all_requirements:
-        # Удаляем дубликаты по id (объединение всех требований)
         unique_requirements = {}
         for req in all_requirements:
             if req.id not in unique_requirements:
@@ -185,8 +180,6 @@ def display_results():
 
     st.divider()
     st.header("📊 Результаты экспертизы")
-
-    # Информация о продукции (скрыта)
 
     st.divider()
 
@@ -240,14 +233,35 @@ def display_results():
         else:
             st.info("Примечания отсутствуют")
 
+    # Кнопки экспорта
     st.divider()
-    md_report = aggregator.to_markdown(result)
-    st.download_button(
-        label="📥 Скачать отчет (Markdown)",
-        data=md_report,
-        file_name=f"result_{st.session_state.product_name}.md",
-        mime="text/markdown"
-    )
+    st.subheader("📤 Экспорт результатов")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        if st.button("📄 Экспорт в Word", use_container_width=True, type="primary"):
+            from src.services.export_service import ExportService
+            word_data = ExportService.to_word(aggregated)
+            st.download_button(
+                label="📥 Скачать .docx",
+                data=word_data,
+                file_name=f"result_{st.session_state.product_name}.docx",
+                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                key="word_download"
+            )
+
+    with col2:
+        if st.button("📊 Экспорт в Excel", use_container_width=True, type="primary"):
+            from src.services.export_service import ExportService
+            excel_data = ExportService.to_excel(aggregated)
+            st.download_button(
+                label="📥 Скачать .xlsx",
+                data=excel_data,
+                file_name=f"result_{st.session_state.product_name}.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                key="excel_download"
+            )
 
 if "result" in st.session_state:
     display_results()
