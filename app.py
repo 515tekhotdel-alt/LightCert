@@ -14,8 +14,7 @@ from src.engine.rules_engine import RulesEngine
 from src.engine.aggregator import ResultAggregator
 from src.engine.product_matcher import ProductMatcher
 from src.data.loader import KnowledgeBaseLoader
-from src.data.models import ProductGroup, Layer, TestResult, CertificationType, TestEnvironment
-
+from src.data.models import ProductGroup, Layer, TestResult, CertificationType, TestEnvironment, MaterialType
 from src.ui.translations import (
     get_group_name_ru,
     get_cert_type_ru,
@@ -153,7 +152,7 @@ def process_product():
             product_name=product_name,
             group=ProductGroup(final_group),
             layer=Layer(final_layer) if final_layer else None,
-            material=selected_materials[0],
+            material=MaterialType(selected_materials[0]),
             certification_type=CertificationType(final_cert_type),
             test_environment=TestEnvironment(final_environment) if final_environment else None,
             requirements=final_requirements,
