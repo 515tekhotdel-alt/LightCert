@@ -69,7 +69,7 @@ except Exception as e:
     st.stop()
 
 # Боковая панель
-render_sidebar(loader)
+# render_sidebar(loader)
 
 # Основная форма
 st.header("🔍 Ввод характеристик продукции")
