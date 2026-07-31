@@ -15,6 +15,7 @@ from src.engine.aggregator import ResultAggregator
 from src.engine.product_matcher import ProductMatcher
 from src.data.loader import KnowledgeBaseLoader
 from src.data.models import ProductGroup, Layer, TestResult, CertificationType, TestEnvironment, MaterialType
+
 from src.ui.translations import (
     get_group_name_ru,
     get_cert_type_ru,
@@ -22,7 +23,6 @@ from src.ui.translations import (
     MATERIAL_OPTIONS
 )
 from src.ui.ui_components import (
-    render_sidebar,
     render_product_input,
     render_additional_params
 )
@@ -32,7 +32,7 @@ st.set_page_config(
     page_title="LightCert - Эксперт по ТР ТС 017",
     page_icon="✅",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 # Заголовок
@@ -67,22 +67,13 @@ except Exception as e:
     st.error(f"Ошибка инициализации: {e}")
     st.stop()
 
-# Боковая панель
-# render_sidebar(loader)
+# Инициализация состояния для отслеживания изменения названия
+if "last_product_name" not in st.session_state:
+    st.session_state.last_product_name = ""
 
-# Основная форма
-st.header("🔍 Ввод характеристик продукции")
-
-# Поле ввода с автоподсказками
-all_keywords = matcher.get_all_keywords()
-product_name, group, layer, selected_materials = render_product_input(matcher, all_keywords)
-
-# Дополнительные параметры
-params = render_additional_params()
-
-# Кнопка запуска
-st.divider()
-
+# ============================================================
+# Функция обработки (определена ДО кнопок)
+# ============================================================
 def process_product():
     """Обрабатывает введенные данные и выводит результат"""
     if not product_name:
@@ -152,7 +143,7 @@ def process_product():
             product_name=product_name,
             group=ProductGroup(final_group),
             layer=Layer(final_layer) if final_layer else None,
-            material=MaterialType(selected_materials[0]),
+            material=MaterialType(selected_materials[0]) if selected_materials else None,
             certification_type=CertificationType(final_cert_type),
             test_environment=TestEnvironment(final_environment) if final_environment else None,
             requirements=final_requirements,
@@ -167,10 +158,47 @@ def process_product():
 
         st.success(f"✅ Найдено требований: {len(final_requirements)}")
 
-if st.button("🚀 Получить требования", type="primary", use_container_width=True):
-    process_product()
+# ============================================================
+# Основная форма
+# ============================================================
+st.header("🔍 Ввод характеристик продукции")
 
+# Поле ввода с автоподсказками
+all_keywords = matcher.get_all_keywords()
+product_name, group, layer, selected_materials = render_product_input(matcher, all_keywords)
+
+# Автосброс результатов при изменении названия продукции
+if product_name != st.session_state.last_product_name:
+    if "result" in st.session_state:
+        del st.session_state.result
+    if "aggregated" in st.session_state:
+        del st.session_state.aggregated
+    st.session_state.last_product_name = product_name
+
+# Дополнительные параметры
+params = render_additional_params()
+
+# ============================================================
+# Кнопки
+# ============================================================
+st.divider()
+
+col1, col2 = st.columns([3, 1])
+
+with col1:
+    if st.button("🚀 Получить требования", type="primary", use_container_width=True):
+        process_product()
+
+with col2:
+    if st.button("🔄 Сброс", use_container_width=True):
+        # Очищаем все состояние
+        for key in list(st.session_state.keys()):
+            del st.session_state[key]
+        st.rerun()
+
+# ============================================================
 # Отображение результатов
+# ============================================================
 def display_results():
     """Отображает результаты экспертизы"""
     result = st.session_state.result
