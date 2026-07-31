@@ -1,0 +1,351 @@
+"""
+Главный движок правил для подбора показателей испытаний
+"""
+
+from typing import List, Dict, Any, Optional, Set, Tuple
+from loguru import logger
+
+from src.data.models import (
+    ProductCharacteristics,
+    TestRequirement,
+    TestResult,
+    TestEnvironment,
+    CertificationType,
+    ProductGroup,
+    Layer,
+    MaterialType,
+    TestNorm
+)
+from src.data.loader import KnowledgeBaseLoader
+from src.engine.validators import ProductValidator
+from src.engine.layer_handler import LayerHandler
+from src.engine.material_handler import MaterialHandler
+from src.engine.exception_handler import ExceptionHandler
+from src.engine.product_matcher import ProductMatcher
+
+
+class RulesEngine:
+    """Главный движок правил"""
+    
+    def __init__(self, loader: Optional[KnowledgeBaseLoader] = None):
+        """
+        Инициализация движка правил
+        
+        Args:
+            loader: Загрузчик базы знаний (если None, создается новый)
+        """
+        self.loader = loader or KnowledgeBaseLoader()
+        self.test_reference = self.loader.get_test_reference()
+        self.layer_handler = LayerHandler(self.loader)
+        self.material_handler = MaterialHandler(self.loader)
+        self.exception_handler = ExceptionHandler(self.loader)
+        self.validator = ProductValidator()
+        self.matcher = ProductMatcher()
+        logger.info("RulesEngine initialized with ProductMatcher")
+    
+    def process(self, product_data: Dict[str, Any]) -> TestResult:
+        """
+        Обрабатывает входные данные и возвращает результат
+        
+        Args:
+            product_data: Словарь с характеристиками продукции
+            
+        Returns:
+            TestResult: Результат подбора показателей
+        """
+        logger.info(f"Processing product: {product_data.get('name', 'Unknown')}")
+        
+        # 1. Валидация входных данных
+        product = self.validator.validate_product(product_data)
+        logger.debug(f"Validated product: {product}")
+        
+        # 2. Определяем группу, если не указана
+        if not product.group:
+            matched = self.matcher.match_category(product.name)
+            if matched:
+                category_key, group, layer = matched
+                if group:
+                    product.group = group
+                    logger.info(f"Auto-detected group: {group.value} from '{product.name}'")
+                if layer and not product.layer:
+                    product.layer = layer
+                    logger.info(f"Auto-detected layer: {layer.value} from '{product.name}'")
+            else:
+                logger.warning(f"Could not auto-detect group for '{product.name}'")
+        
+        # 3. Определяем слой (если не определен и это текстиль)
+        if product.group == ProductGroup.TEXTILE and not product.layer:
+            # Пробуем определить слой по названию
+            matched = self.matcher.match_category(product.name)
+            if matched and matched[2]:
+                product.layer = matched[2]
+                logger.info(f"Auto-detected layer: {product.layer.value} from '{product.name}'")
+            else:
+                # По умолчанию 2-й слой
+                product.layer = Layer.SECOND
+                logger.info(f"Default layer set to 2 for '{product.name}'")
+        
+        # 4. Определяем форму оценки соответствия
+        if product.layer and product.layer != Layer.NOT_APPLICABLE:
+            certification_type = self.layer_handler.get_certification_type(product.layer)
+        else:
+            certification_type = CertificationType.DEPENDS
+        
+        # 5. Определяем среду испытаний
+        if product.layer and product.layer != Layer.NOT_APPLICABLE:
+            environment = self.layer_handler.get_test_environment(product.layer)
+        else:
+            environment = self._determine_environment_for_group(product.group, product)
+        
+        # 6. Собираем требования (с разворачиванием химических показателей)
+        requirements = self._build_requirements(product, product.layer, environment)
+        
+        # 7. Применяем исключения
+        excluded_tests = self.exception_handler.get_excluded_tests(product)
+        requirements = [r for r in requirements if r.id not in excluded_tests]
+        
+        # 8. Применяем корректировки
+        adjustments = self.exception_handler.get_adjustments(product)
+        for req in requirements:
+            if req.id in adjustments:
+                # В будущем здесь можно применить корректировки к нормативам
+                pass
+        
+        # 9. Собираем информацию об исключениях
+        exceptions_info = self.exception_handler.get_applied_exceptions_info(product)
+        notes = [info["reason"] for info in exceptions_info]
+        
+        # 10. Добавляем примечания от слоя
+        if product.layer and product.layer != Layer.NOT_APPLICABLE:
+            layer_notes = self.layer_handler.get_special_notes(product.layer)
+            notes.extend(layer_notes)
+        
+        # 11. Добавляем информацию об автоопределении
+        if product_data.get("auto_detected", False):
+            notes.append(f"Группа и слой определены автоматически по названию '{product.name}'")
+        
+        # 12. Формируем результат
+        result = TestResult(
+            product_name=product.name,
+            group=product.group,
+            layer=product.layer,
+            material=product.material,
+            certification_type=certification_type,
+            test_environment=environment,
+            requirements=requirements,
+            exceptions_applied=[info["id"] for info in exceptions_info],
+            notes=notes
+        )
+        
+        logger.info(f"Processing complete: {len(requirements)} requirements found")
+        return result
+    
+    def suggest_categories(self, product_name: str, limit: int = 3) -> List[Tuple[str, float]]:
+        """
+        Предлагает категории для названия продукции
+        
+        Args:
+            product_name: Название продукции
+            limit: Максимальное количество предложений
+            
+        Returns:
+            List[Tuple[str, float]]: Список (категория, оценка)
+        """
+        return self.matcher.suggest_categories(product_name, limit)
+    
+    def _build_requirements(
+        self, 
+        product: ProductCharacteristics, 
+        layer: Optional[Layer],
+        environment: Optional[TestEnvironment]
+    ) -> List[TestRequirement]:
+        """
+        Собирает требования для продукции с разворачиванием химических показателей
+        
+        Args:
+            product: Характеристики продукции
+            layer: Слой одежды
+            environment: Среда испытаний
+            
+        Returns:
+            List[TestRequirement]: Список требований
+        """
+        requirements = []
+        test_ids = set()
+        
+        # 1. Добавляем базовые требования из test_rules.json
+        rules = self.loader.get_rules()
+        for rule in rules:
+            if self._is_rule_applicable(rule, product, layer):
+                for test_id in rule.result.tests:
+                    if test_id not in test_ids:
+                        test_ids.add(test_id)
+                        
+                        # Проверяем, является ли тест химическим (водная или воздушная среда)
+                        if test_id == "chemical_water_environment":
+                            # Разворачиваем в конкретные вещества для водной среды
+                            substances = self.material_handler.get_substances(
+                                product.material, TestEnvironment.WATER
+                            )
+                            for substance in substances:
+                                substance_id = f"chemical_water_{substance['name'].lower().replace(' ', '_')}"
+                                if substance_id not in test_ids:
+                                    test_ids.add(substance_id)
+                                    req = self._create_chemical_requirement(
+                                        substance, TestEnvironment.WATER
+                                    )
+                                    if req:
+                                        requirements.append(req)
+                        
+                        elif test_id == "chemical_air_environment":
+                            # Разворачиваем в конкретные вещества для воздушной среды
+                            substances = self.material_handler.get_substances(
+                                product.material, TestEnvironment.AIR
+                            )
+                            for substance in substances:
+                                substance_id = f"chemical_air_{substance['name'].lower().replace(' ', '_')}"
+                                if substance_id not in test_ids:
+                                    test_ids.add(substance_id)
+                                    req = self._create_chemical_requirement(
+                                        substance, TestEnvironment.AIR
+                                    )
+                                    if req:
+                                        requirements.append(req)
+                        
+                        else:
+                            # Обычный тест
+                            req = self._create_test_requirement(test_id, environment)
+                            if req:
+                                requirements.append(req)
+        
+        # 2. Добавляем формальдегид если есть слой и он еще не добавлен
+        if layer and layer != Layer.NOT_APPLICABLE:
+            formaldehyde_norm = self.layer_handler.get_formaldehyde_norm(layer)
+            if formaldehyde_norm:
+                test_id = f"formaldehyde_{formaldehyde_norm}"
+                if test_id not in test_ids:
+                    test_ids.add(test_id)
+                    req = self._create_formaldehyde_requirement(formaldehyde_norm)
+                    if req:
+                        requirements.append(req)
+        
+        return requirements
+    
+    def _is_rule_applicable(self, rule, product: ProductCharacteristics, layer: Optional[Layer]) -> bool:
+        """Проверяет, применимо ли правило к продукции"""
+        condition = rule.condition
+        
+        # Проверяем группу
+        if condition.group and condition.group != product.group:
+            return False
+        
+        # Проверяем слой
+        if condition.layer is not None and layer is not None:
+            if condition.layer != layer:
+                return False
+        
+        # Проверяем материал
+        if condition.material and product.material not in condition.material:
+            return False
+        
+        return True
+    
+    def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[TestRequirement]:
+        """Создает требование из справочника"""
+        if test_id not in self.test_reference:
+            logger.warning(f"Test {test_id} not found in reference")
+            return None
+        
+        test_data = self.test_reference[test_id]
+        
+        # Определяем категорию
+        category = "other"
+        if "химическ" in test_data.get("description", "") or "химическ" in test_data.get("name", ""):
+            category = "chemical"
+        elif "гигроскопич" in test_data.get("name", "") or "воздухопрониц" in test_data.get("name", ""):
+            category = "biological"
+        elif "прочность" in test_data.get("name", "") or "крепл" in test_data.get("name", ""):
+            category = "mechanical"
+        
+        return TestRequirement(
+            id=test_id,
+            name=test_data.get("name", test_id),
+            unit=test_data.get("unit"),
+            appendix=test_data.get("appendix"),
+            description=test_data.get("description"),
+            environment=environment,
+            category=category
+        )
+    
+    def _create_chemical_requirement(self, substance: Dict[str, Any], environment: TestEnvironment) -> Optional[TestRequirement]:
+        """
+        Создает требование для химического вещества с нормативом из material_rules.json
+        
+        Args:
+            substance: Словарь с данными о веществе (name, norm, unit)
+            environment: Среда испытаний
+            
+        Returns:
+            Optional[TestRequirement]: Требование или None если нет норматива
+        """
+        norm_value = substance.get("norm")
+        if norm_value is None or norm_value == "not_allowed":
+            return None
+        
+        unit = substance.get("unit", 'мг/дм³' if environment == TestEnvironment.WATER else 'мг/м³')
+        substance_name = substance.get("name", "Неизвестное вещество")
+        
+        # Создаем норматив
+        try:
+            norm = TestNorm(
+                value=float(norm_value) if isinstance(norm_value, (int, float)) else 0,
+                operator="not_more",
+                unit=unit
+            )
+        except (ValueError, TypeError):
+            norm = None
+        
+        return TestRequirement(
+            id=f"chemical_{environment.value}_{substance_name.lower().replace(' ', '_')}",
+            name=substance_name,
+            unit=unit,
+            appendix="3",
+            description=f"Содержание {substance_name} в {environment.value} среде",
+            environment=environment,
+            category="chemical",
+            norm=norm
+        )
+    
+    def _create_formaldehyde_requirement(self, norm: int) -> TestRequirement:
+        """Создает требование для формальдегида"""
+        return TestRequirement(
+            id=f"formaldehyde_{norm}",
+            name="Содержание свободного формальдегида",
+            unit="мкг/г",
+            appendix="2",
+            description=f"Содержание свободного формальдегида (норма {norm} мкг/г)",
+            environment=None,
+            category="chemical",
+            norm=TestNorm(
+                value=float(norm),
+                operator="not_more",
+                unit="мкг/г"
+            )
+        )
+    
+    def _determine_environment_for_group(self, group: ProductGroup, product: ProductCharacteristics) -> Optional[TestEnvironment]:
+        """Определяет среду испытаний для группы продукции"""
+        if group == ProductGroup.FOOTWEAR:
+            # Для обуви определяем по подтипу
+            subtype = product.footwear_subtype or ""
+            if any(x in subtype.lower() for x in ["домашн", "летн", "пляжн"]):
+                return TestEnvironment.WATER
+            return TestEnvironment.AIR
+        
+        if group == ProductGroup.LEATHER_FUR:
+            return TestEnvironment.AIR
+        
+        if group == ProductGroup.CARPETS:
+            return TestEnvironment.AIR
+        
+        return None
