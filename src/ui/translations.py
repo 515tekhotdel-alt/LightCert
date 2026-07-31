@@ -41,6 +41,14 @@ CERTIFICATION_NAMES_RU = {
     "depends_on_product": "Зависит от продукта"
 }
 
+# Переводы категорий показателей
+CATEGORY_NAMES_RU_TESTS = {
+    "biological": "Биологические",
+    "chemical": "Химические",
+    "mechanical": "Механические",
+    "other": "Прочие"
+}
+
 # Опции для выбора группы в UI
 GROUP_OPTIONS = {
     "": "Автоопределение",
@@ -76,9 +84,13 @@ def get_group_name_ru(group_value: str) -> str:
     return GROUP_NAMES_RU.get(group_value, group_value)
 
 def get_category_name_ru(category_key: str) -> str:
-    """Возвращает название категории на русском"""
+    """Возвращает название категории продукции на русском"""
     return CATEGORY_NAMES_RU.get(category_key, category_key)
 
 def get_cert_type_ru(cert_type: str) -> str:
     """Возвращает название типа сертификации на русском"""
     return CERTIFICATION_NAMES_RU.get(cert_type, cert_type)
+
+def get_category_name_ru_tests(category_value: str) -> str:
+    """Возвращает название категории показателя на русском"""
+    return CATEGORY_NAMES_RU_TESTS.get(category_value, category_value)

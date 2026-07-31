@@ -19,6 +19,7 @@ from src.data.models import ProductGroup, Layer, TestResult, CertificationType, 
 from src.ui.translations import (
     get_group_name_ru,
     get_cert_type_ru,
+    get_category_name_ru_tests,
     MATERIAL_OPTIONS
 )
 from src.ui.ui_components import (
@@ -185,19 +186,14 @@ def display_results():
         st.info(f"**🤖 Группа и слой определены автоматически**")
     st.info(f"**Материалы изделия:** {', '.join(materials)}")
 
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        st.metric("Группа", get_group_name_ru(result.group.value))
-    with col2:
-        st.metric("Слой", f"{result.layer.value}" if result.layer else "—")
-    with col3:
-        st.metric("Форма оценки", get_cert_type_ru(result.certification_type.value))
-    with col4:
+    # Информация о продукции (скрытая, только для справки)
+    with st.expander("ℹ️ Информация о продукции", expanded=False):
+        st.write(f"**Группа:** {get_group_name_ru(result.group.value)}")
+        st.write(f"**Слой:** {result.layer.value if result.layer else '—'}")
+        st.write(f"**Форма оценки:** {get_cert_type_ru(result.certification_type.value)}")
         if result.test_environment:
             env_name = "Водная" if result.test_environment.value == "water" else "Воздушная"
-            st.metric("Среда", env_name)
-        else:
-            st.metric("Среда", "—")
+            st.write(f"**Среда:** {env_name}")
 
     st.divider()
 
@@ -210,7 +206,7 @@ def display_results():
             for req in result.requirements:
                 row = {
                     "Показатель": req.name,
-                    "Категория": req.category,
+                    "Категория": get_category_name_ru_tests(req.category),
                     "Единица": req.unit or "—",
                     "Приложение": req.appendix or "—",
                 }
@@ -267,7 +263,7 @@ def display_results():
     st.download_button(
         label="📥 Скачать отчет (Markdown)",
         data=md_report,
-        file_name=f"result_{product_name}.md",
+        file_name=f"result_{st.session_state.product_name}.md",
         mime="text/markdown"
     )
 
