@@ -35,12 +35,16 @@ class ExceptionHandler:
             List[ExceptionRule]: Список применимых исключений
         """
         applicable = []
+        logger.info(f"Checking exceptions for product: '{product.name}'")
 
         for exception in self.exceptions:
-            if self._is_exception_applicable(exception, product):
+            is_applicable = self._is_exception_applicable(exception, product)
+            logger.info(f"  Exception {exception.id}: applicable={is_applicable}, condition_type={exception.condition.type}")
+            if is_applicable:
                 applicable.append(exception)
                 logger.debug(f"Exception {exception.id} applicable: {exception.reason}")
 
+        logger.info(f"Total applicable exceptions: {len(applicable)}")
         return applicable
 
     def _is_exception_applicable(self, exception: ExceptionRule, product: ProductCharacteristics) -> bool:
@@ -76,12 +80,17 @@ class ExceptionHandler:
             if condition.type == "overalls_and_trousers_autumn_winter" and not product.is_autumn_winter:
                 return False
             if condition.type == "hosiery":
-                # Для чулочно-носочных изделий нужно, чтобы в названии были ключевые слова
-                hosiery_keywords = ["носки", "чулки", "колготки", "гольфы", "гетры", "следки"]
-                if not any(kw in product.name.lower() for kw in hosiery_keywords):
-                    return False
+                # Для чулочно-носочных изделий проверяем по ключевым словам в названии
+                hosiery_keywords = ["носки", "чулки", "колготки", "гольфы", "гетры", "следки", "носочки", "подследники"]
+                product_name_lower = product.name.lower()
+                for kw in hosiery_keywords:
+                    if kw in product_name_lower:
+                        logger.info(f"    Matched hosiery keyword: '{kw}' in '{product_name_lower}'")
+                        return True
+                logger.info(f"    No hosiery keyword found in '{product_name_lower}'")
+                return False
             if condition.type == "corsetry":
-                corsetry_keywords = ["корсет", "бюстгальтер", "лифчик", "пояс"]
+                corsetry_keywords = ["корсет", "бюстгальтер", "лифчик", "пояс", "утягивающий"]
                 if not any(kw in product.name.lower() for kw in corsetry_keywords):
                     return False
             if condition.type == "blankets_and_pillows":
