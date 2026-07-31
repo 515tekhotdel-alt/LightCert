@@ -51,7 +51,8 @@ class KnowledgeBaseLoader:
             "layer_rules.json",
             "material_rules.json",
             "exceptions.json",
-            "product_groups.json"
+            "product_groups.json",
+            "appendix_4_rules.json"
         ]
 
         for filename in files:

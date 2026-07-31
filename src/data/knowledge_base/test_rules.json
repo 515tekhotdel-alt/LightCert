@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "description": "Правила подбора показателей испытаний для продукции легкой промышленности по ТР ТС 017/2011",
-  "last_updated": "2026-07-30",
+  "last_updated": "2026-07-31",
   "rules": [
     {
       "id": "rule_001",
@@ -15,12 +15,70 @@
           "air_permeability",
           "electrostatic_field",
           "formaldehyde_75",
-          "chemical_water_environment"
+          "chemical_water_environment",
+          "volatile_substances",
+          "toxicity_index_water",
+          "toxicity_index_air",
+          "odor_intensity",
+          "color_fastness_sweat",
+          "color_fastness_washing",
+          "color_fastness_dry"
         ],
         "environment": "water",
         "certification_type": "certification"
       },
-      "description": "Текстиль и одежда 1-го слоя"
+      "description": "Текстиль и одежда 1-го слоя (сертификация)"
+    },
+    {
+      "id": "rule_002",
+      "condition": {
+        "group": "textile",
+        "layer": 2
+      },
+      "result": {
+        "tests": [
+          "air_permeability",
+          "electrostatic_field",
+          "formaldehyde_300",
+          "chemical_water_environment",
+          "volatile_substances",
+          "toxicity_index_water",
+          "toxicity_index_air",
+          "odor_intensity",
+          "color_fastness_sweat",
+          "color_fastness_water",
+          "color_fastness_washing",
+          "color_fastness_dry"
+        ],
+        "environment": "water",
+        "certification_type": "declaration"
+      },
+      "description": "Текстиль и одежда 2-го слоя (декларирование)"
+    },
+    {
+      "id": "rule_003",
+      "condition": {
+        "group": "textile",
+        "layer": 3
+      },
+      "result": {
+        "tests": [
+          "air_permeability",
+          "electrostatic_field",
+          "formaldehyde_300",
+          "chemical_air_environment",
+          "toxicity_index_water",
+          "toxicity_index_air",
+          "odor_intensity",
+          "color_fastness_sweat",
+          "color_fastness_water",
+          "color_fastness_washing",
+          "color_fastness_dry"
+        ],
+        "environment": "air",
+        "certification_type": "declaration"
+      },
+      "description": "Текстиль и одежда 3-го слоя (декларирование)"
     }
   ]
 }

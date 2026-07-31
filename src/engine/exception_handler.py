@@ -64,8 +64,9 @@ class ExceptionHandler:
         if condition.layer is not None and condition.layer != product.layer:
             return False
 
-        # Проверяем тип
+        # Проверяем тип - только если в условии есть конкретный тип
         if condition.type is not None:
+            # Проверяем каждый тип отдельно
             if condition.type == "sport" and not product.is_sport:
                 return False
             if condition.type == "table_linen" and not product.is_table_linen:
@@ -74,23 +75,35 @@ class ExceptionHandler:
                 return False
             if condition.type == "overalls_and_trousers_autumn_winter" and not product.is_autumn_winter:
                 return False
-            if condition.type == "hosiery" and product.group != "textile":
-                return False
-            if condition.type == "corsetry" and product.group != "textile":
-                return False
-            if condition.type == "blankets_and_pillows" and product.group != "textile":
-                return False
+            if condition.type == "hosiery":
+                # Для чулочно-носочных изделий нужно, чтобы в названии были ключевые слова
+                hosiery_keywords = ["носки", "чулки", "колготки", "гольфы", "гетры", "следки"]
+                if not any(kw in product.name.lower() for kw in hosiery_keywords):
+                    return False
+            if condition.type == "corsetry":
+                corsetry_keywords = ["корсет", "бюстгальтер", "лифчик", "пояс"]
+                if not any(kw in product.name.lower() for kw in corsetry_keywords):
+                    return False
+            if condition.type == "blankets_and_pillows":
+                blankets_keywords = ["одеяло", "подушка", "плед", "покрывало"]
+                if not any(kw in product.name.lower() for kw in blankets_keywords):
+                    return False
             if condition.type == "table_and_kitchen_linen" and not product.is_table_linen:
                 return False
+            # Если тип в условии, но не совпал ни с одним из выше, возвращаем False
+            return False
 
-        # Проверяем дизайн
+        # Проверяем дизайн - только если в условии есть дизайн
         if condition.design is not None:
+            # Для "высокой воздухопроницаемости" проверяем по названию
             if condition.design == "high_air_permeability":
-                # Для упрощения считаем, что это применимо только для определенных типов
-                # В реальной системе нужна более сложная логика
-                pass
+                high_air_keywords = ["сарафан", "юбка", "жилет", "ажур", "сетка", "кружево", "гипюр"]
+                if not any(kw in product.name.lower() for kw in high_air_keywords):
+                    return False
             if condition.design == "air_exchange_elements":
-                pass
+                # Конструктивные элементы - сложно определить без доп. данных
+                # Пропускаем это исключение, так как оно слишком общее
+                return False
 
         # Проверяем тип ткани
         if condition.fabric_type is not None:

@@ -39,7 +39,7 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
     Рендерит поле ввода продукции с автоподсказками
 
     Returns:
-        tuple: (product_name, group, layer)
+        tuple: (product_name, group, layer, selected_materials)
     """
     col1, col2, col3 = st.columns(3)
 
@@ -82,26 +82,50 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
             else:
                 st.warning("⚠️ Не удалось определить категорию")
 
-        from src.ui.translations import GROUP_OPTIONS
+        from src.ui.translations import GROUP_NAMES_RU
+
+        # Определяем группу автоматически
+        auto_group = None
+        if product_name and len(product_name) > 2:
+            matched = matcher.match_category(product_name)
+            if matched:
+                auto_group = matched[1].value if matched[1] else None
+
+        # Опции для выбора группы (без "Автоопределение")
+        group_options = dict(GROUP_NAMES_RU)
+
+        # Если группа определена автоматически, ставим её первой
+        default_index = 0
+        if auto_group and auto_group in group_options:
+            group_keys = [auto_group] + [k for k in group_options.keys() if k != auto_group]
+        else:
+            group_keys = list(group_options.keys())
+
         group = st.selectbox(
             "🏷️ Группа продукции",
-            options=list(GROUP_OPTIONS.keys()),
-            format_func=lambda x: GROUP_OPTIONS[x],
-            help="Выберите группу вручную или оставьте автоопределение"
+            options=group_keys,
+            format_func=lambda x: group_options[x],
+            help="Группа определена автоматически, вы можете изменить при необходимости"
         )
 
     with col2:
         from src.ui.translations import LAYER_OPTIONS
-        if group == "textile" or group == "":
+        if group == "textile":
+            # Добавляем пустой вариант в начало списка
+            layer_options = {"": "Выберите слой", **LAYER_OPTIONS}
             layer = st.selectbox(
                 "👕 Слой одежды",
-                options=list(LAYER_OPTIONS.keys()),
-                format_func=lambda x: LAYER_OPTIONS[x],
-                help="Выберите слой вручную или оставьте автоопределение"
+                options=list(layer_options.keys()),
+                format_func=lambda x: layer_options[x],
+                help="Выберите слой одежды"
             )
+            # Если выбран пустой вариант - возвращаем None
+            if layer == "":
+                layer = None
         else:
             layer = None
             st.info("Для данной группы слой не определяется")
+
 
     with col3:
         from src.ui.translations import MATERIAL_OPTIONS

@@ -161,32 +161,42 @@ class RulesEngine:
     ) -> List[TestRequirement]:
         """
         Собирает требования для продукции с разворачиванием химических показателей
-        
-        Args:
-            product: Характеристики продукции
-            layer: Слой одежды
-            environment: Среда испытаний
-            
-        Returns:
-            List[TestRequirement]: Список требований
         """
+        logger.info(f"Building requirements for material: {product.material.value}")
         requirements = []
         test_ids = set()
-        
+
         # 1. Добавляем базовые требования из test_rules.json
         rules = self.loader.get_rules()
+        logger.info(f"Loaded {len(rules)} rules from test_rules.json")
+
         for rule in rules:
             if self._is_rule_applicable(rule, product, layer):
+                logger.info(f"Rule {rule.id} is applicable")
                 for test_id in rule.result.tests:
+                    logger.info(f"  Processing test_id: {test_id}")
+
+                    # Базовые тесты добавляем всегда (независимо от материала)
+                    if test_id in ["air_permeability", "electrostatic_field", "hygroscopicity"]:
+                        if test_id not in test_ids:
+                            test_ids.add(test_id)
+                            req = self._create_test_requirement(test_id, environment)
+                            if req:
+                                requirements.append(req)
+                                logger.info(f"    Added base test: {test_id}")
+                        continue
+
                     if test_id not in test_ids:
                         test_ids.add(test_id)
-                        
+
                         # Проверяем, является ли тест химическим (водная или воздушная среда)
                         if test_id == "chemical_water_environment":
+                            logger.info(f"  Expanding chemical_water_environment for {product.material.value}")
                             # Разворачиваем в конкретные вещества для водной среды
                             substances = self.material_handler.get_substances(
                                 product.material, TestEnvironment.WATER
                             )
+                            logger.info(f"  Found {len(substances)} substances for water environment")
                             for substance in substances:
                                 substance_id = f"chemical_water_{substance['name'].lower().replace(' ', '_')}"
                                 if substance_id not in test_ids:
@@ -196,12 +206,15 @@ class RulesEngine:
                                     )
                                     if req:
                                         requirements.append(req)
-                        
+                                        logger.info(f"    Added: {substance['name']}")
+
                         elif test_id == "chemical_air_environment":
+                            logger.info(f"  Expanding chemical_air_environment for {product.material.value}")
                             # Разворачиваем в конкретные вещества для воздушной среды
                             substances = self.material_handler.get_substances(
                                 product.material, TestEnvironment.AIR
                             )
+                            logger.info(f"  Found {len(substances)} substances for air environment")
                             for substance in substances:
                                 substance_id = f"chemical_air_{substance['name'].lower().replace(' ', '_')}"
                                 if substance_id not in test_ids:
@@ -211,13 +224,30 @@ class RulesEngine:
                                     )
                                     if req:
                                         requirements.append(req)
-                        
+                                        logger.info(f"    Added: {substance['name']}")
+
+                        elif test_id == "volatile_substances":
+                            logger.info(f"  Expanding volatile_substances for {product.material.value}")
+                            # Добавляем летучие вещества из Приложения 4 (только для воздушной среды)
+                            appendix_4_data = self.loader.get("appendix_4_rules", {})
+                            substances = appendix_4_data.get("substances", [])
+                            logger.info(f"  Found {len(substances)} volatile substances")
+                            for substance in substances:
+                                substance_id = f"volatile_{substance['name'].lower().replace(' ', '_')}"
+                                if substance_id not in test_ids:
+                                    test_ids.add(substance_id)
+                                    req = self._create_volatile_requirement(substance)
+                                    if req:
+                                        requirements.append(req)
+                                        logger.info(f"    Added volatile: {substance['name']}")
+
                         else:
                             # Обычный тест
                             req = self._create_test_requirement(test_id, environment)
                             if req:
                                 requirements.append(req)
-        
+                                logger.info(f"    Added test: {test_id}")
+
         # 2. Добавляем формальдегид если есть слой и он еще не добавлен
         if layer and layer != Layer.NOT_APPLICABLE:
             formaldehyde_norm = self.layer_handler.get_formaldehyde_norm(layer)
@@ -228,36 +258,39 @@ class RulesEngine:
                     req = self._create_formaldehyde_requirement(formaldehyde_norm)
                     if req:
                         requirements.append(req)
-        
+                        logger.info(f"    Added formaldehyde: {test_id}")
+
+        logger.info(f"Total requirements for {product.material.value}: {len(requirements)}")
+        logger.info(f"Requirements names: {[r.name for r in requirements]}")
         return requirements
-    
+
     def _is_rule_applicable(self, rule, product: ProductCharacteristics, layer: Optional[Layer]) -> bool:
         """Проверяет, применимо ли правило к продукции"""
         condition = rule.condition
-        
+
         # Проверяем группу
         if condition.group and condition.group != product.group:
             return False
-        
+
         # Проверяем слой
         if condition.layer is not None and layer is not None:
             if condition.layer != layer:
                 return False
-        
+
         # Проверяем материал
         if condition.material and product.material not in condition.material:
             return False
-        
+
         return True
-    
+
     def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[TestRequirement]:
         """Создает требование из справочника"""
         if test_id not in self.test_reference:
             logger.warning(f"Test {test_id} not found in reference")
             return None
-        
+
         test_data = self.test_reference[test_id]
-        
+
         # Определяем категорию
         category = "other"
         if "химическ" in test_data.get("description", "") or "химическ" in test_data.get("name", ""):
@@ -266,7 +299,7 @@ class RulesEngine:
             category = "biological"
         elif "прочность" in test_data.get("name", "") or "крепл" in test_data.get("name", ""):
             category = "mechanical"
-        
+
         return TestRequirement(
             id=test_id,
             name=test_data.get("name", test_id),
@@ -276,25 +309,25 @@ class RulesEngine:
             environment=environment,
             category=category
         )
-    
+
     def _create_chemical_requirement(self, substance: Dict[str, Any], environment: TestEnvironment) -> Optional[TestRequirement]:
         """
         Создает требование для химического вещества с нормативом из material_rules.json
-        
+
         Args:
             substance: Словарь с данными о веществе (name, norm, unit)
             environment: Среда испытаний
-            
+
         Returns:
             Optional[TestRequirement]: Требование или None если нет норматива
         """
         norm_value = substance.get("norm")
         if norm_value is None or norm_value == "not_allowed":
             return None
-        
+
         unit = substance.get("unit", 'мг/дм³' if environment == TestEnvironment.WATER else 'мг/м³')
         substance_name = substance.get("name", "Неизвестное вещество")
-        
+
         # Создаем норматив
         try:
             norm = TestNorm(
@@ -304,7 +337,7 @@ class RulesEngine:
             )
         except (ValueError, TypeError):
             norm = None
-        
+
         return TestRequirement(
             id=f"chemical_{environment.value}_{substance_name.lower().replace(' ', '_')}",
             name=substance_name,
@@ -315,7 +348,24 @@ class RulesEngine:
             category="chemical",
             norm=norm
         )
-    
+
+    def _create_volatile_requirement(self, substance: Dict[str, Any]) -> TestRequirement:
+        """Создает требование для летучего вещества из Приложения 4"""
+        return TestRequirement(
+            id=f"volatile_{substance['name'].lower().replace(' ', '_')}",
+            name=substance['name'],
+            unit="мг/м³",
+            appendix="4",
+            description=f"Содержание {substance['name']} в воздушной среде (норма {substance['norm']} мг/м³)",
+            environment=TestEnvironment.AIR,
+            category="chemical",
+            norm=TestNorm(
+                value=float(substance['norm']),
+                operator="not_more",
+                unit="мг/м³"
+            )
+        )
+
     def _create_formaldehyde_requirement(self, norm: int) -> TestRequirement:
         """Создает требование для формальдегида"""
         return TestRequirement(
@@ -332,6 +382,28 @@ class RulesEngine:
                 unit="мкг/г"
             )
         )
+
+    def _determine_layer_from_product_name(self, name: str) -> Layer:
+        """Определяет слой по названию продукции (упрощенная логика)"""
+        name_lower = name.lower()
+
+        # Признаки 1-го слоя
+        layer_1_keywords = ["белье", "нательное", "постельное", "корсет", "купальн",
+                           "носки", "чулки", "колготки", "платок", "носовой"]
+
+        # Признаки 3-го слоя
+        layer_3_keywords = ["пальто", "куртка", "плащ", "полупальто", "на подкладке"]
+
+        for keyword in layer_3_keywords:
+            if keyword in name_lower:
+                return Layer.THIRD
+
+        for keyword in layer_1_keywords:
+            if keyword in name_lower:
+                return Layer.FIRST
+
+        # По умолчанию 2-й слой
+        return Layer.SECOND
     
     def _determine_environment_for_group(self, group: ProductGroup, product: ProductCharacteristics) -> Optional[TestEnvironment]:
         """Определяет среду испытаний для группы продукции"""

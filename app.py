@@ -94,6 +94,10 @@ def process_product():
         st.error("⚠️ Выберите хотя бы один материал")
         return
 
+    if group == "textile" and not layer:
+        st.error("⚠️ Выберите слой одежды")
+        return
+
     all_requirements = []
     all_notes = set()
     all_exceptions = set()
@@ -103,25 +107,23 @@ def process_product():
     all_layers = set()
     all_materials = []
 
-    auto_detect_group = group == ""
-    auto_detect_layer = layer == ""
-
     with st.spinner(f"🔄 Обработка для {len(selected_materials)} материалов..."):
         for material in selected_materials:
             product_data = {
                 "name": product_name,
                 "material": material,
+                "group": group,
                 **params,
-                "auto_detected": auto_detect_group or auto_detect_layer
+                "auto_detected": False
             }
 
-            if not auto_detect_group:
-                product_data["group"] = group
-            if not auto_detect_layer and layer:
+            if layer:
                 product_data["layer"] = int(layer)
 
             try:
                 result = engine.process(product_data)
+
+                # Добавляем все требования (extend - объединение, а не пересечение)
                 all_requirements.extend(result.requirements)
                 all_notes.update(result.notes)
                 all_exceptions.update(result.exceptions_applied)
@@ -132,11 +134,15 @@ def process_product():
                 if result.layer:
                     all_layers.add(result.layer.value)
                 all_materials.append(material)
+
+                # Логирование для отладки
+                st.write(f"Материал: {MATERIAL_OPTIONS[material]}, требований: {len(result.requirements)}")
+
             except Exception as e:
                 st.error(f"❌ Ошибка при обработке материала {MATERIAL_OPTIONS[material]}: {e}")
 
     if all_requirements:
-        # Удаляем дубликаты
+        # Удаляем дубликаты по id (объединение всех требований)
         unique_requirements = {}
         for req in all_requirements:
             if req.id not in unique_requirements:
@@ -163,7 +169,6 @@ def process_product():
         st.session_state.result = final_result
         st.session_state.aggregated = aggregator.aggregate(final_result)
         st.session_state.materials = [MATERIAL_OPTIONS[m] for m in selected_materials]
-        st.session_state.auto_detected = auto_detect_group or auto_detect_layer
         st.session_state.product_name = product_name
 
         st.success(f"✅ Найдено требований: {len(final_requirements)}")
@@ -177,23 +182,11 @@ def display_results():
     result = st.session_state.result
     aggregated = st.session_state.aggregated
     materials = st.session_state.materials
-    auto_detected = st.session_state.get("auto_detected", False)
 
     st.divider()
     st.header("📊 Результаты экспертизы")
 
-    if auto_detected:
-        st.info(f"**🤖 Группа и слой определены автоматически**")
-    st.info(f"**Материалы изделия:** {', '.join(materials)}")
-
-    # Информация о продукции (скрытая, только для справки)
-    with st.expander("ℹ️ Информация о продукции", expanded=False):
-        st.write(f"**Группа:** {get_group_name_ru(result.group.value)}")
-        st.write(f"**Слой:** {result.layer.value if result.layer else '—'}")
-        st.write(f"**Форма оценки:** {get_cert_type_ru(result.certification_type.value)}")
-        if result.test_environment:
-            env_name = "Водная" if result.test_environment.value == "water" else "Воздушная"
-            st.write(f"**Среда:** {env_name}")
+    # Информация о продукции (скрыта)
 
     st.divider()
 
@@ -249,17 +242,6 @@ def display_results():
 
     st.divider()
     md_report = aggregator.to_markdown(result)
-    if auto_detected:
-        md_report = md_report.replace(
-            "## Основная информация",
-            f"## Основная информация\n- **🤖 Группа и слой определены автоматически**\n- **Материалы изделия**: {', '.join(materials)}"
-        )
-    else:
-        md_report = md_report.replace(
-            "## Основная информация",
-            f"## Основная информация\n- **Материалы изделия**: {', '.join(materials)}"
-        )
-
     st.download_button(
         label="📥 Скачать отчет (Markdown)",
         data=md_report,

@@ -1,13 +1,19 @@
 {
   "version": "1.0.0",
   "description": "Правила по материалам для химических показателей (Приложение 3, 4, 7)",
-  "last_updated": "2026-07-30",
+  "last_updated": "2026-07-31",
   "materials": {
     "natural": {
       "name": "Натуральные из растительного сырья",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003}
+          {"name": "Формальдегид", "water": null, "air": 0.003},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -17,7 +23,13 @@
         "substances": [
           {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Диметилтерефталат", "water": 1.5, "air": 0.01},
-          {"name": "Ацетальдегид", "water": 0.2, "air": 0.01}
+          {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -27,7 +39,13 @@
         "substances": [
           {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Капролактам", "water": 1.0, "air": 0.06},
-          {"name": "Гексаметилендиамин", "water": 0.01, "air": 0.001}
+          {"name": "Гексаметилендиамин", "water": 0.01, "air": 0.001},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -37,7 +55,13 @@
         "substances": [
           {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Акрилонитрил", "water": 2.0, "air": 0.03},
-          {"name": "Диметилформамид", "water": 10, "air": 0.03}
+          {"name": "Диметилформамид", "water": 10, "air": 0.03},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -53,7 +77,13 @@
           {"name": "Дибутилфталат", "water": "not_allowed", "air": "not_allowed"},
           {"name": "Кадмий (Cd)", "water": 0.001, "air": null},
           {"name": "Цинк (Zn)", "water": 0.1, "air": null},
-          {"name": "Хлорэтэн (винилхлорид)", "water": 0.01, "air": 0.01}
+          {"name": "Хлорэтэн (винилхлорид)", "water": 0.01, "air": 0.01},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -66,7 +96,13 @@
           {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
           {"name": "Толуилендиизоцианат", "water": null, "air": 0.002},
           {"name": "Бензол", "water": 0.01, "air": 0.1},
-          {"name": "Толуол", "water": 0.5, "air": 0.6}
+          {"name": "Толуол", "water": 0.5, "air": 0.6},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -75,7 +111,13 @@
       "appendix_3": {
         "substances": [
           {"name": "Формальдегид", "water": null, "air": 0.003},
-          {"name": "Ацетальдегид", "water": 0.2, "air": 0.01}
+          {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -85,7 +127,13 @@
         "substances": [
           {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
-          {"name": "Спирт метиловый", "water": 3.0, "air": 0.5}
+          {"name": "Спирт метиловый", "water": 3.0, "air": 0.5},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -94,7 +142,13 @@
       "appendix_3": {
         "substances": [
           {"name": "Формальдегид", "water": 300, "air": 0.003},
-          {"name": "Массовая доля водовымываемого хрома (VI)", "water": 3.0, "air": null}
+          {"name": "Массовая доля водовымываемого хрома (VI)", "water": 3.0, "air": null},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -105,7 +159,13 @@
           {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Тиурам E", "water": 0.5, "air": null},
           {"name": "Диоктилфталат", "water": 2.0, "air": 0.02},
-          {"name": "Дибутилфталат", "water": "not_allowed", "air": "not_allowed"}
+          {"name": "Дибутилфталат", "water": "not_allowed", "air": "not_allowed"},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     },
@@ -113,7 +173,13 @@
       "name": "Искусственные (вискозные и ацетатные)",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003}
+          {"name": "Формальдегид", "water": null, "air": 0.003},
+          {"name": "Кобальт (Co)", "water": 4.0, "air": null},
+          {"name": "Медь (Cu)", "water": 50.0, "air": null},
+          {"name": "Мышьяк (As)", "water": 1.0, "air": null},
+          {"name": "Никель (Ni)", "water": 4.0, "air": null},
+          {"name": "Общий хром (Cr)", "water": 2.0, "air": null},
+          {"name": "Свинец (Pb)", "water": 1.0, "air": null}
         ]
       }
     }
