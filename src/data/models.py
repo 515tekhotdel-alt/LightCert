@@ -119,6 +119,8 @@ class TestResult(BaseModel):
     exceptions_applied: List[str] = Field(default_factory=list)
     notes: List[str] = Field(default_factory=list)
 
+    model_config = {"arbitrary_types_allowed": True}
+
 
 # ============== МОДЕЛИ ДЛЯ ЗАГРУЗКИ ИЗ JSON ==============
 
