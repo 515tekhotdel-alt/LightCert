@@ -350,6 +350,14 @@ class RulesEngine:
         if condition.material and product.material not in condition.material:
             return False
 
+        # Проверяем тип (для специальных правил, например, swimwear)
+        if condition.type:
+            # Для swimwear проверяем по ключевым словам
+            if condition.type == "swimwear":
+                swimwear_keywords = ["купальник", "плавки", "бикини", "слип", "бордшорты", "пляжный"]
+                if not any(kw in product.name.lower() for kw in swimwear_keywords):
+                    return False
+
         return True
 
     def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[

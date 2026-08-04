@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "description": "Исключения из общих правил ТР ТС 017/2011",
-  "last_updated": "2026-07-30",
+  "last_updated": "2026-08-04",
   "exceptions": [
     {
       "id": "exc_001",
@@ -65,6 +65,7 @@
       "id": "exc_007",
       "condition": {
         "group": "textile",
+        "layer": 1,
         "type": "hosiery"
       },
       "excluded_tests": ["air_permeability"],
@@ -74,6 +75,7 @@
       "id": "exc_008",
       "condition": {
         "group": "textile",
+        "layer": 1,
         "type": "corsetry"
       },
       "excluded_tests": ["air_permeability"],
@@ -121,6 +123,5 @@
       "excluded_tests": ["hygroscopicity"],
       "reason": "Купальные изделия (п. 1 Примечаний к Приложению 2)"
     }
-
   ]
 }

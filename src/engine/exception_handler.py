@@ -99,7 +99,6 @@ class ExceptionHandler:
                 if any(kw in product.name.lower() for kw in swimwear_keywords):
                     return True
                 return False
-
             if condition.type == "blankets_and_pillows":
                 blankets_keywords = ["одеяло", "подушка", "плед", "покрывало"]
                 if not any(kw in product.name.lower() for kw in blankets_keywords):

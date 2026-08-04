@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "description": "Правила подбора показателей испытаний для продукции легкой промышленности по ТР ТС 017/2011",
-  "last_updated": "2026-07-31",
+  "last_updated": "2026-08-04",
   "rules": [
     {
       "id": "rule_001",
@@ -23,7 +23,6 @@
           "color_fastness_sweat",
           "color_fastness_washing",
           "color_fastness_dry",
-          "color_fastness_sea_water",
           "composition_check"
         ],
         "environment": "water",
@@ -83,6 +82,22 @@
         "certification_type": "declaration"
       },
       "description": "Текстиль и одежда 3-го слоя (декларирование)"
+    },
+    {
+      "id": "rule_004",
+      "condition": {
+        "group": "textile",
+        "layer": 1,
+        "type": "swimwear"
+      },
+      "result": {
+        "tests": [
+          "color_fastness_sea_water"
+        ],
+        "environment": "water",
+        "certification_type": "certification"
+      },
+      "description": "Купальные изделия 1-го слоя (морская вода)"
     }
   ]
 }
