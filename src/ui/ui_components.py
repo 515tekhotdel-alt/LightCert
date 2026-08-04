@@ -4,6 +4,14 @@ UI компоненты для Streamlit
 
 import streamlit as st
 from typing import List, Optional, Dict, Any, Callable
+from src.engine.category_detector import CategoryDetector
+from src.ui.translations import (
+    GROUP_NAMES_RU,
+    LAYER_OPTIONS,
+    MATERIAL_OPTIONS,
+    get_category_name_ru,
+    get_group_name_ru
+)
 
 
 def render_sidebar(loader) -> None:
@@ -40,6 +48,9 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
     Returns:
         tuple: (product_name, group, layer, selected_materials)
     """
+    # Создаем детектор для определения категории
+    detector = CategoryDetector()
+
     col1, col2, col3 = st.columns(3)
 
     with col1:
@@ -76,7 +87,6 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
             if suggestions:
                 st.caption("💡 Возможные варианты:")
                 for i, suggestion in enumerate(suggestions[:10]):
-                    # Используем хеш для уникального ключа
                     button_key = f"suggest_btn_{i}_{hash(suggestion)}"
                     if st.button(
                         suggestion,
@@ -89,25 +99,38 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
 
         # Показываем предполагаемую категорию
         if product_name and len(product_name) > 2:
-            matched = matcher.match_category(product_name)
+            # Сначала пробуем через морфологический анализатор
+            matched = detector.detect_category(product_name)
             if matched:
-                from src.ui.translations import get_category_name_ru, get_group_name_ru
                 category_key, group, layer = matched
                 group_name = get_group_name_ru(group.value) if group else "не определена"
                 category_name_ru = get_category_name_ru(category_key)
                 layer_text = f", слой {layer.value}" if layer else ""
                 st.success(f"🔍 Предполагаемая категория: **{category_name_ru}** (группа: {group_name}{layer_text})")
             else:
-                st.warning("⚠️ Не удалось определить категорию")
-
-        from src.ui.translations import GROUP_NAMES_RU
+                # Если не найдено, пробуем через старый матчер
+                matched_old = matcher.match_category(product_name)
+                if matched_old:
+                    category_key, group, layer = matched_old
+                    group_name = get_group_name_ru(group.value) if group else "не определена"
+                    category_name_ru = get_category_name_ru(category_key)
+                    layer_text = f", слой {layer.value}" if layer else ""
+                    st.success(f"🔍 Предполагаемая категория: **{category_name_ru}** (группа: {group_name}{layer_text})")
+                else:
+                    st.warning("⚠️ Не удалось определить категорию")
 
         # Определяем группу автоматически
         auto_group = None
         if product_name and len(product_name) > 2:
-            matched = matcher.match_category(product_name)
+            # Сначала пробуем через морфологический анализатор
+            matched = detector.detect_category(product_name)
             if matched:
                 auto_group = matched[1].value if matched[1] else None
+            else:
+                # Если не найдено, пробуем через старый матчер
+                matched_old = matcher.match_category(product_name)
+                if matched_old:
+                    auto_group = matched_old[1].value if matched_old[1] else None
 
         # Опции для выбора группы (без "Автоопределение")
         group_options = dict(GROUP_NAMES_RU)
@@ -125,7 +148,6 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
         )
 
     with col2:
-        from src.ui.translations import LAYER_OPTIONS
         if group == "textile":
             # Добавляем пустой вариант в начало списка
             layer_options = {"": "Выберите слой", **LAYER_OPTIONS}
@@ -143,7 +165,6 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
             st.info("Для данной группы слой не определяется")
 
     with col3:
-        from src.ui.translations import MATERIAL_OPTIONS
         selected_materials = st.multiselect(
             "🧵 Типы материалов",
             options=list(MATERIAL_OPTIONS.keys()),

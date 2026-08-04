@@ -91,8 +91,9 @@ class ExceptionHandler:
                 return False
             if condition.type == "corsetry":
                 corsetry_keywords = ["корсет", "бюстгальтер", "лифчик", "пояс", "утягивающий"]
-                if not any(kw in product.name.lower() for kw in corsetry_keywords):
-                    return False
+                if any(kw in product.name.lower() for kw in corsetry_keywords):
+                    return True
+                return False
             if condition.type == "blankets_and_pillows":
                 blankets_keywords = ["одеяло", "подушка", "плед", "покрывало"]
                 if not any(kw in product.name.lower() for kw in blankets_keywords):

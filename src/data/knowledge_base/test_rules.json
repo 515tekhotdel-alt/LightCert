@@ -23,6 +23,7 @@
           "color_fastness_sweat",
           "color_fastness_washing",
           "color_fastness_dry",
+          "color_fastness_sea_water",
           "composition_check"
         ],
         "environment": "water",

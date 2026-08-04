@@ -164,8 +164,13 @@ def process_product():
 st.header("🔍 Ввод характеристик продукции")
 
 # Поле ввода с автоподсказками
+from src.engine.category_detector import CategoryDetector
+detector = CategoryDetector()
 all_keywords = matcher.get_all_keywords()
+all_keywords.extend(detector.get_all_keywords())
+all_keywords = sorted(set(all_keywords))
 product_name, group, layer, selected_materials = render_product_input(matcher, all_keywords)
+
 
 # Автосброс результатов при изменении названия продукции
 if product_name != st.session_state.last_product_name:

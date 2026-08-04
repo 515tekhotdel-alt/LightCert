@@ -193,6 +193,13 @@
       "appendix": "6, 8",
       "description": "Для валяной обуви и войлочных изделий",
       "norm": {"value": 0.7, "operator": "not_more"}
+    },
+    "color_fastness_sea_water": {
+      "name": "Устойчивость окраски к морской воде",
+      "unit": "балл",
+      "appendix": "2",
+      "description": "Стойкость окраски при воздействии морской воды (для купальных изделий)",
+      "norm": {"value": 4, "operator": "not_less"}
     }
   }
 }

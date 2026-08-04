@@ -22,15 +22,16 @@ from src.engine.layer_handler import LayerHandler
 from src.engine.material_handler import MaterialHandler
 from src.engine.exception_handler import ExceptionHandler
 from src.engine.product_matcher import ProductMatcher
+from src.engine.category_detector import CategoryDetector
 
 
 class RulesEngine:
     """Главный движок правил"""
-    
+
     def __init__(self, loader: Optional[KnowledgeBaseLoader] = None):
         """
         Инициализация движка правил
-        
+
         Args:
             loader: Загрузчик базы знаний (если None, создается новый)
         """
@@ -41,89 +42,108 @@ class RulesEngine:
         self.exception_handler = ExceptionHandler(self.loader)
         self.validator = ProductValidator()
         self.matcher = ProductMatcher()
-        logger.info("RulesEngine initialized with ProductMatcher")
-    
+        self.category_detector = CategoryDetector()
+        logger.info("RulesEngine initialized with ProductMatcher and CategoryDetector")
+
     def process(self, product_data: Dict[str, Any]) -> TestResult:
         """
         Обрабатывает входные данные и возвращает результат
-        
+
         Args:
             product_data: Словарь с характеристиками продукции
-            
+
         Returns:
             TestResult: Результат подбора показателей
         """
         logger.info(f"Processing product: {product_data.get('name', 'Unknown')}")
-        
+
         # 1. Валидация входных данных
         product = self.validator.validate_product(product_data)
         logger.debug(f"Validated product: {product}")
-        
+
         # 2. Определяем группу, если не указана
         if not product.group:
-            matched = self.matcher.match_category(product.name)
+            # Сначала пробуем через морфологический анализатор
+            matched = self.category_detector.detect_category(product.name)
             if matched:
                 category_key, group, layer = matched
                 if group:
                     product.group = group
-                    logger.info(f"Auto-detected group: {group.value} from '{product.name}'")
+                    logger.info(f"Auto-detected group (CategoryDetector): {group.value} from '{product.name}'")
                 if layer and not product.layer:
                     product.layer = layer
-                    logger.info(f"Auto-detected layer: {layer.value} from '{product.name}'")
+                    logger.info(f"Auto-detected layer (CategoryDetector): {layer.value} from '{product.name}'")
             else:
-                logger.warning(f"Could not auto-detect group for '{product.name}'")
-        
+                # Если не найдено, пробуем через старый матчер
+                matched = self.matcher.match_category(product.name)
+                if matched:
+                    category_key, group, layer = matched
+                    if group:
+                        product.group = group
+                        logger.info(f"Auto-detected group (ProductMatcher): {group.value} from '{product.name}'")
+                    if layer and not product.layer:
+                        product.layer = layer
+                        logger.info(f"Auto-detected layer (ProductMatcher): {layer.value} from '{product.name}'")
+                else:
+                    logger.warning(f"Could not auto-detect group for '{product.name}'")
+
         # 3. Определяем слой (если не определен и это текстиль)
         if product.group == ProductGroup.TEXTILE and not product.layer:
-            # Пробуем определить слой по названию
-            matched = self.matcher.match_category(product.name)
+            # Сначала пробуем через морфологический анализатор
+            matched = self.category_detector.detect_category(product.name)
             if matched and matched[2]:
                 product.layer = matched[2]
-                logger.info(f"Auto-detected layer: {product.layer.value} from '{product.name}'")
+                logger.info(f"Auto-detected layer (CategoryDetector): {product.layer.value} from '{product.name}'")
             else:
-                # По умолчанию 2-й слой
-                product.layer = Layer.SECOND
-                logger.info(f"Default layer set to 2 for '{product.name}'")
-        
+                # Если не найдено, пробуем через старый матчер
+                matched = self.matcher.match_category(product.name)
+                if matched and matched[2]:
+                    product.layer = matched[2]
+                    logger.info(f"Auto-detected layer (ProductMatcher): {product.layer.value} from '{product.name}'")
+                else:
+                    # По умолчанию 2-й слой
+                    product.layer = Layer.SECOND
+                    logger.info(f"Default layer set to 2 for '{product.name}'")
+
         # 4. Определяем форму оценки соответствия
         if product.layer and product.layer != Layer.NOT_APPLICABLE:
             certification_type = self.layer_handler.get_certification_type(product.layer)
         else:
             certification_type = CertificationType.DEPENDS
-        
+
         # 5. Определяем среду испытаний
         if product.layer and product.layer != Layer.NOT_APPLICABLE:
             environment = self.layer_handler.get_test_environment(product.layer)
         else:
             environment = self._determine_environment_for_group(product.group, product)
-        
+
         # 6. Собираем требования (с разворачиванием химических показателей)
         requirements = self._build_requirements(product, product.layer, environment)
-        
+
         # 7. Применяем исключения
         excluded_tests = self.exception_handler.get_excluded_tests(product)
         requirements = [r for r in requirements if r.id not in excluded_tests]
-        
+
         # 8. Применяем корректировки
         adjustments = self.exception_handler.get_adjustments(product)
         for req in requirements:
             if req.id in adjustments:
                 # В будущем здесь можно применить корректировки к нормативам
                 pass
-        
+
         # 9. Собираем информацию об исключениях
         exceptions_info = self.exception_handler.get_applied_exceptions_info(product)
         notes = [info["reason"] for info in exceptions_info]
-        
+
         # 10. Добавляем примечания от слоя
         if product.layer and product.layer != Layer.NOT_APPLICABLE:
             layer_notes = self.layer_handler.get_special_notes(product.layer)
             notes.extend(layer_notes)
-        
+
         # 11. Добавляем информацию об автоопределении
         if product_data.get("auto_detected", False):
             notes.append(f"Группа и слой определены автоматически по названию '{product.name}'")
-        
+
         # 12. Формируем результат
         result = TestResult(
             product_name=product.name,
@@ -136,28 +156,35 @@ class RulesEngine:
             exceptions_applied=[info["id"] for info in exceptions_info],
             notes=notes
         )
-        
+
         logger.info(f"Processing complete: {len(requirements)} requirements found")
         return result
-    
+
     def suggest_categories(self, product_name: str, limit: int = 3) -> List[Tuple[str, float]]:
         """
         Предлагает категории для названия продукции
-        
+
         Args:
             product_name: Название продукции
             limit: Максимальное количество предложений
-            
+
         Returns:
             List[Tuple[str, float]]: Список (категория, оценка)
         """
+        # Сначала пробуем через морфологический анализатор
+        result = self.category_detector.detect_category(product_name)
+        if result:
+            category_key, group, layer = result
+            return [(category_key, 1.0)]
+
+        # Если не найдено, пробуем через старый матчер
         return self.matcher.suggest_categories(product_name, limit)
-    
+
     def _build_requirements(
-        self, 
-        product: ProductCharacteristics, 
-        layer: Optional[Layer],
-        environment: Optional[TestEnvironment]
+            self,
+            product: ProductCharacteristics,
+            layer: Optional[Layer],
+            environment: Optional[TestEnvironment]
     ) -> List[TestRequirement]:
         """
         Собирает требования для продукции с разворачиванием химических показателей
@@ -217,7 +244,8 @@ class RulesEngine:
 
                     # Устойчивость окраски - без среды
                     if test_id in ["color_fastness_sweat", "color_fastness_water",
-                                   "color_fastness_washing", "color_fastness_dry", "color_fastness_wet"]:
+                                   "color_fastness_washing", "color_fastness_dry", "color_fastness_wet",
+                                   "color_fastness_sea_water"]:
                         if test_id not in test_ids:
                             test_ids.add(test_id)
                             req = self._create_test_requirement(test_id, environment)
@@ -324,7 +352,8 @@ class RulesEngine:
 
         return True
 
-    def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[TestRequirement]:
+    def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[
+        TestRequirement]:
         """Создает требование из справочника"""
         if test_id not in self.test_reference:
             logger.warning(f"Test {test_id} not found in reference")
@@ -351,7 +380,8 @@ class RulesEngine:
             category=category
         )
 
-    def _create_chemical_requirement(self, substance: Dict[str, Any], environment: TestEnvironment) -> Optional[TestRequirement]:
+    def _create_chemical_requirement(self, substance: Dict[str, Any], environment: TestEnvironment) -> Optional[
+        TestRequirement]:
         """
         Создает требование для химического вещества с нормативом из material_rules.json
 
@@ -430,7 +460,7 @@ class RulesEngine:
 
         # Признаки 1-го слоя
         layer_1_keywords = ["белье", "нательное", "постельное", "корсет", "купальн",
-                           "носки", "чулки", "колготки", "платок", "носовой"]
+                            "носки", "чулки", "колготки", "платок", "носовой"]
 
         # Признаки 3-го слоя
         layer_3_keywords = ["пальто", "куртка", "плащ", "полупальто", "на подкладке"]
@@ -445,8 +475,9 @@ class RulesEngine:
 
         # По умолчанию 2-й слой
         return Layer.SECOND
-    
-    def _determine_environment_for_group(self, group: ProductGroup, product: ProductCharacteristics) -> Optional[TestEnvironment]:
+
+    def _determine_environment_for_group(self, group: ProductGroup, product: ProductCharacteristics) -> Optional[
+        TestEnvironment]:
         """Определяет среду испытаний для группы продукции"""
         if group == ProductGroup.FOOTWEAR:
             # Для обуви определяем по подтипу
@@ -454,11 +485,11 @@ class RulesEngine:
             if any(x in subtype.lower() for x in ["домашн", "летн", "пляжн"]):
                 return TestEnvironment.WATER
             return TestEnvironment.AIR
-        
+
         if group == ProductGroup.LEATHER_FUR:
             return TestEnvironment.AIR
-        
+
         if group == ProductGroup.CARPETS:
             return TestEnvironment.AIR
-        
+
         return None
