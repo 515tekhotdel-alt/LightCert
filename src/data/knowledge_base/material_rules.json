@@ -1,13 +1,12 @@
 {
   "version": "1.0.0",
   "description": "Правила по материалам для химических показателей (Приложение 3, 4, 7)",
-  "last_updated": "2026-07-31",
+  "last_updated": "2026-08-04",
   "materials": {
     "natural": {
       "name": "Натуральные из растительного сырья",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
           {"name": "Медь (Cu)", "water": 50.0, "air": null},
           {"name": "Мышьяк (As)", "water": 1.0, "air": null},
@@ -21,7 +20,6 @@
       "name": "Полиэфирные",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Диметилтерефталат", "water": 1.5, "air": 0.01},
           {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
@@ -37,7 +35,6 @@
       "name": "Полиамидные",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Капролактам", "water": 1.0, "air": 0.06},
           {"name": "Гексаметилендиамин", "water": 0.01, "air": 0.001},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
@@ -53,7 +50,6 @@
       "name": "Полиакрилонитрильные",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Акрилонитрил", "water": 2.0, "air": 0.03},
           {"name": "Диметилформамид", "water": 10, "air": 0.03},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
@@ -69,7 +65,6 @@
       "name": "Поливинилхлоридные",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Ацетон", "water": 2.2, "air": 0.35},
           {"name": "Бензол", "water": 0.01, "air": 0.1},
           {"name": "Толуол", "water": 0.5, "air": 0.6},
@@ -91,7 +86,6 @@
       "name": "Полиуретановые",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Этиленгликоль", "water": 1.0, "air": 1.0},
           {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
           {"name": "Толуилендиизоцианат", "water": null, "air": 0.002},
@@ -110,7 +104,6 @@
       "name": "Полиолефиновые",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
           {"name": "Медь (Cu)", "water": 50.0, "air": null},
@@ -125,7 +118,6 @@
       "name": "Полиорганосилаксаны (силиконы)",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
           {"name": "Спирт метиловый", "water": 3.0, "air": 0.5},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
@@ -141,7 +133,6 @@
       "name": "Кожа, мех",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": 300, "air": 0.003},
           {"name": "Массовая доля водовымываемого хрома (VI)", "water": 3.0, "air": null},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
           {"name": "Медь (Cu)", "water": 50.0, "air": null},
@@ -156,7 +147,6 @@
       "name": "Резиновые",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Тиурам E", "water": 0.5, "air": null},
           {"name": "Диоктилфталат", "water": 2.0, "air": 0.02},
           {"name": "Дибутилфталат", "water": "not_allowed", "air": "not_allowed"},
@@ -173,7 +163,6 @@
       "name": "Искусственные (вискозные и ацетатные)",
       "appendix_3": {
         "substances": [
-          {"name": "Формальдегид", "water": null, "air": 0.003},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
           {"name": "Медь (Cu)", "water": 50.0, "air": null},
           {"name": "Мышьяк (As)", "water": 1.0, "air": null},
