@@ -71,8 +71,13 @@ class ExceptionHandler:
         # Проверяем тип - только если в условии есть конкретный тип
         if condition.type is not None:
             # Проверяем каждый тип отдельно
-            if condition.type == "sport" and not product.is_sport:
+            if condition.type == "sport":
+                if product.is_sport:
+                    logger.info(f"    Sport exception: matched! is_sport={product.is_sport}")
+                    return True
+                logger.info(f"    Sport exception: not matched, is_sport={product.is_sport}")
                 return False
+
             if condition.type == "table_linen" and not product.is_table_linen:
                 return False
             if condition.type == "dining_and_kitchen_linen" and not product.is_table_linen:

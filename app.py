@@ -103,7 +103,11 @@ def process_product():
                 "name": product_name,
                 "material": material,
                 "group": group,
-                **params,
+                "is_sport": params.get("is_sport", False),
+                "is_summer": params.get("is_summer", False),
+                "is_table_linen": params.get("is_table_linen", False),
+                "is_autumn_winter": params.get("is_autumn_winter", False),
+                "is_denim_dark": params.get("is_denim_dark", False),
                 "auto_detected": False
             }
 
