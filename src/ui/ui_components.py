@@ -12,7 +12,7 @@ from src.ui.translations import (
     get_category_name_ru,
     get_group_name_ru
 )
-
+from src.engine.composition_parser import CompositionParser
 
 def render_sidebar(loader) -> None:
     """Рендерит боковую панель"""
@@ -43,13 +43,14 @@ def render_sidebar(loader) -> None:
 
 def render_product_input(matcher, all_keywords: List[str]) -> tuple:
     """
-    Рендерит поле ввода продукции с автоподсказками
+    Рендерит поле ввода продукции с автоподсказками и парсингом состава
 
     Returns:
-        tuple: (product_name, group, layer, selected_materials)
+        tuple: (product_name, group, layer, selected_materials, auto_detected_materials)
     """
     # Создаем детектор для определения категории
     detector = CategoryDetector()
+    parser = CompositionParser()
 
     col1, col2, col3 = st.columns(3)
 
@@ -59,6 +60,8 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
             st.session_state.product_name_input = ""
         if "selected_product" not in st.session_state:
             st.session_state.selected_product = ""
+        if "auto_materials" not in st.session_state:
+            st.session_state.auto_materials = []
 
         # Если есть выбранное значение из кнопки, обновляем поле
         if st.session_state.selected_product:
@@ -67,12 +70,48 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
 
         # Поле ввода с автоподсказками через text_input + кнопки
         product_name = st.text_input(
-            "📝 Наименование продукции",
+            "📝 Наименование и состав продукции",
             value=st.session_state.product_name_input,
-            placeholder="Начните вводить название...",
+            placeholder="Например: Футболка, 80% хлопок 15% полиэстер 5% эластан",
             key="product_name_input",
-            help="Введите название продукции. Система предложит варианты."
+            help="Введите название продукции и её состав.\n\n"
+                 "Примеры:\n"
+                 "- Футболка, 80% хлопок 15% полиэстер 5% эластан\n"
+                 "- Носки мужские, состав: 80% хлопок, 15% полиамид, 5% эластан\n"
+                 "- Платье женское (100% хлопок)\n\n"
+                 "⚠️ Проценты указывать не обязательно! Система определит материалы по ключевым словам.\n"
+                 "Например: 'Футболка хлопок полиэстер эластан' — тоже сработает."
         )
+
+        # Автоматический парсинг состава
+        auto_materials = []
+        if product_name and len(product_name) > 3:
+            # Извлекаем название и материалы
+            extracted_name, materials = parser.extract_and_parse(product_name)
+
+            # Если название изменилось, обновляем его в сессии
+            if extracted_name and extracted_name != product_name:
+                # Не обновляем автоматически, чтобы пользователь мог редактировать
+                pass
+
+            # Сохраняем найденные материалы
+            if materials:
+                auto_materials = materials
+                st.session_state.auto_materials = materials
+
+                # Показываем найденные материалы
+                material_names = []
+                for mat_type in materials:
+                    info = parser.get_material_info(mat_type)
+                    if info:
+                        material_names.append(info.get("name", mat_type))
+                if material_names:
+                    st.caption(f"🔍 Найдено в составе: {', '.join(material_names)}")
+            else:
+                # Проверяем, есть ли состав в тексте
+                composition = parser.extract_composition(product_name)
+                if composition:
+                    st.warning("⚠️ Не удалось распознать материалы из состава. Проверьте написание.")
 
         # Показываем подсказки при вводе 2+ символов
         if product_name and len(product_name) >= 2:
@@ -89,18 +128,19 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
                 for i, suggestion in enumerate(suggestions[:10]):
                     button_key = f"suggest_btn_{i}_{hash(suggestion)}"
                     if st.button(
-                        suggestion,
-                        key=button_key,
-                        use_container_width=True,
-                        type="secondary"
+                            suggestion,
+                            key=button_key,
+                            use_container_width=True,
+                            type="secondary"
                     ):
                         st.session_state.selected_product = suggestion
                         st.rerun()
 
         # Показываем предполагаемую категорию
         if product_name and len(product_name) > 2:
-            # Сначала пробуем через морфологический анализатор
-            matched = detector.detect_category(product_name)
+            # Извлекаем чистое название для определения категории
+            clean_name = parser.extract_product_name(product_name) or product_name
+            matched = detector.detect_category(clean_name)
             if matched:
                 category_key, group, layer = matched
                 group_name = get_group_name_ru(group.value) if group else "не определена"
@@ -109,7 +149,7 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
                 st.success(f"🔍 Предполагаемая категория: **{category_name_ru}** (группа: {group_name}{layer_text})")
             else:
                 # Если не найдено, пробуем через старый матчер
-                matched_old = matcher.match_category(product_name)
+                matched_old = matcher.match_category(clean_name)
                 if matched_old:
                     category_key, group, layer = matched_old
                     group_name = get_group_name_ru(group.value) if group else "не определена"
@@ -122,20 +162,17 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
         # Определяем группу автоматически
         auto_group = None
         if product_name and len(product_name) > 2:
-            # Сначала пробуем через морфологический анализатор
-            matched = detector.detect_category(product_name)
+            clean_name = parser.extract_product_name(product_name) or product_name
+            matched = detector.detect_category(clean_name)
             if matched:
                 auto_group = matched[1].value if matched[1] else None
             else:
-                # Если не найдено, пробуем через старый матчер
-                matched_old = matcher.match_category(product_name)
+                matched_old = matcher.match_category(clean_name)
                 if matched_old:
                     auto_group = matched_old[1].value if matched_old[1] else None
 
-        # Опции для выбора группы (без "Автоопределение")
+        # Опции для выбора группы
         group_options = dict(GROUP_NAMES_RU)
-
-        # Если группа определена автоматически, ставим её первой
         group_keys = list(group_options.keys())
         if auto_group and auto_group in group_options:
             group_keys = [auto_group] + [k for k in group_options.keys() if k != auto_group]
@@ -149,7 +186,6 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
 
     with col2:
         if group == "textile":
-            # Добавляем пустой вариант в начало списка
             layer_options = {"": "Выберите слой", **LAYER_OPTIONS}
             layer = st.selectbox(
                 "👕 Слой одежды",
@@ -157,7 +193,6 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
                 format_func=lambda x: layer_options[x],
                 help="Выберите слой одежды"
             )
-            # Если выбран пустой вариант - возвращаем None
             if layer == "":
                 layer = None
         else:
@@ -165,19 +200,32 @@ def render_product_input(matcher, all_keywords: List[str]) -> tuple:
             st.info("Для данной группы слой не определяется")
 
     with col3:
+        # Используем автоматически найденные материалы, если они есть
+        auto_materials = st.session_state.get("auto_materials", [])
+
+        # Если есть автоматически найденные материалы, выделяем их в мультиселекте
+        default_materials = []
+        if auto_materials:
+            # Проверяем, что найденные материалы есть в списке опций
+            available_options = list(MATERIAL_OPTIONS.keys())
+            for mat in auto_materials:
+                if mat in available_options:
+                    default_materials.append(mat)
+
         selected_materials = st.multiselect(
             "🧵 Типы материалов",
             options=list(MATERIAL_OPTIONS.keys()),
+            default=default_materials,
             format_func=lambda x: MATERIAL_OPTIONS[x],
-            help="Выберите один или несколько материалов"
+            help="Выберите один или несколько материалов (автоматически выбраны из состава)"
         )
+
         if not selected_materials:
             st.warning("⚠️ Выберите хотя бы один материал")
         if selected_materials:
             st.caption(f"Выбрано: {', '.join([MATERIAL_OPTIONS[m] for m in selected_materials])}")
 
-    return product_name, group, layer, selected_materials
-
+    return product_name, group, layer, selected_materials, auto_materials
 
 def render_additional_params() -> dict:
     """Рендерит дополнительные параметры"""
