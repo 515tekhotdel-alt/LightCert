@@ -11,10 +11,28 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 from openpyxl.utils import get_column_letter
 import streamlit as st
+import json
+from pathlib import Path
 
 
 class ExportService:
     """Сервис для экспорта результатов"""
+
+    @staticmethod
+    def _get_method_for_test(test_id: str) -> str:
+        """Получает метод для показателя из method_mapping.json"""
+        try:
+            path = Path(__file__).parent.parent / "data" / "knowledge_base" / "method_mapping.json"
+            if path.exists():
+                with open(path, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                    mapping = data.get("mapping", {})
+                    method_info = mapping.get(test_id, {})
+                    methods_list = method_info.get("methods", [])
+                    return "; ".join(methods_list) if methods_list else ""
+        except Exception:
+            return ""
+        return ""
 
     @staticmethod
     def to_word(result_data: Dict[str, Any]) -> BytesIO:
@@ -47,7 +65,7 @@ class ExportService:
 
         doc.add_paragraph("")
 
-        # Требования
+        # Требования с методами
         requirements = result_data.get("requirements", {})
 
         category_names = {
@@ -67,6 +85,12 @@ class ExportService:
                         p.add_run(f" ({item.get('unit', '')})")
                     if item.get('appendix'):
                         p.add_run(f" — {item.get('appendix', '')}")
+                    # Добавляем метод
+                    test_id = item.get('id', '')
+                    if test_id:
+                        method = ExportService._get_method_for_test(test_id)
+                        if method:
+                            p.add_run(f"\n   Метод: {method}")
 
         # Примечания
         if result_data.get("notes"):
@@ -132,11 +156,11 @@ class ExportService:
         ws1.column_dimensions['A'].width = 25
         ws1.column_dimensions['B'].width = 40
 
-        # Лист 2: Требования
+        # Лист 2: Требования с методами
         ws2 = wb.create_sheet("Требования")
 
         # Заголовки
-        headers = ["Категория", "Показатель", "Единица", "Норматив", "Среда"]
+        headers = ["Категория", "Показатель", "Единица", "Норматив", "Среда", "Метод"]
         for col_idx, header in enumerate(headers, 1):
             cell = ws2.cell(row=1, column=col_idx, value=header)
             cell.font = header_font_white
@@ -157,11 +181,15 @@ class ExportService:
 
         for category, items in requirements.items():
             for item in items:
+                test_id = item.get('id', '')
+                method = ExportService._get_method_for_test(test_id)
+
                 ws2.cell(row=row_idx, column=1, value=category_names.get(category, category)).border = border
                 ws2.cell(row=row_idx, column=2, value=item.get("name", "")).border = border
                 ws2.cell(row=row_idx, column=3, value=item.get("unit", "")).border = border
                 ws2.cell(row=row_idx, column=4, value=item.get("appendix", "")).border = border
                 ws2.cell(row=row_idx, column=5, value=item.get("environment", "")).border = border
+                ws2.cell(row=row_idx, column=6, value=method).border = border
                 row_idx += 1
 
         # Настройка ширины колонок
@@ -170,6 +198,7 @@ class ExportService:
         ws2.column_dimensions['C'].width = 15
         ws2.column_dimensions['D'].width = 20
         ws2.column_dimensions['E'].width = 15
+        ws2.column_dimensions['F'].width = 35
 
         # Лист 3: Примечания
         if result_data.get("notes"):

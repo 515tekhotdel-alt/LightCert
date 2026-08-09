@@ -181,10 +181,10 @@ class RulesEngine:
         return self.matcher.suggest_categories(product_name, limit)
 
     def _build_requirements(
-            self,
-            product: ProductCharacteristics,
-            layer: Optional[Layer],
-            environment: Optional[TestEnvironment]
+        self,
+        product: ProductCharacteristics,
+        layer: Optional[Layer],
+        environment: Optional[TestEnvironment]
     ) -> List[TestRequirement]:
         """
         Собирает требования для продукции с разворачиванием химических показателей
@@ -267,15 +267,15 @@ class RulesEngine:
                             )
                             logger.info(f"  Found {len(substances)} substances for water environment")
                             for substance in substances:
-                                substance_id = f"chemical_water_{substance['name'].lower().replace(' ', '_')}"
-                                if substance_id not in test_ids:
-                                    test_ids.add(substance_id)
-                                    req = self._create_chemical_requirement(
-                                        substance, TestEnvironment.WATER
-                                    )
+                                # Определяем ID для поиска метода
+                                substance_name = substance.get("name", "")
+                                test_id_chem = self._get_test_id_for_substance(substance_name, TestEnvironment.WATER)
+                                if test_id_chem not in test_ids:
+                                    test_ids.add(test_id_chem)
+                                    req = self._create_chemical_requirement(substance, TestEnvironment.WATER)
                                     if req:
                                         requirements.append(req)
-                                        logger.info(f"    Added: {substance['name']}")
+                                        logger.info(f"    Added: {substance_name}")
 
                         elif test_id == "chemical_air_environment":
                             logger.info(f"  Expanding chemical_air_environment for {product.material.value}")
@@ -285,15 +285,14 @@ class RulesEngine:
                             )
                             logger.info(f"  Found {len(substances)} substances for air environment")
                             for substance in substances:
-                                substance_id = f"chemical_air_{substance['name'].lower().replace(' ', '_')}"
-                                if substance_id not in test_ids:
-                                    test_ids.add(substance_id)
-                                    req = self._create_chemical_requirement(
-                                        substance, TestEnvironment.AIR
-                                    )
+                                substance_name = substance.get("name", "")
+                                test_id_chem = self._get_test_id_for_substance(substance_name, TestEnvironment.AIR)
+                                if test_id_chem not in test_ids:
+                                    test_ids.add(test_id_chem)
+                                    req = self._create_chemical_requirement(substance, TestEnvironment.AIR)
                                     if req:
                                         requirements.append(req)
-                                        logger.info(f"    Added: {substance['name']}")
+                                        logger.info(f"    Added: {substance_name}")
 
                         elif test_id == "volatile_substances":
                             logger.info(f"  Expanding volatile_substances for {product.material.value}")
@@ -352,7 +351,6 @@ class RulesEngine:
 
         # Проверяем тип (для специальных правил, например, swimwear)
         if condition.type:
-            # Для swimwear проверяем по ключевым словам
             if condition.type == "swimwear":
                 swimwear_keywords = ["купальник", "плавки", "бикини", "слип", "бордшорты", "пляжный"]
                 if not any(kw in product.name.lower() for kw in swimwear_keywords):
@@ -360,8 +358,32 @@ class RulesEngine:
 
         return True
 
-    def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[
-        TestRequirement]:
+    def _get_test_id_for_substance(self, substance_name: str, environment: TestEnvironment) -> str:
+        """
+        Определяет ID для химического вещества по его названию и среде
+        """
+        # Карта для тяжелых металлов
+        heavy_metals_map = {
+            "Кобальт (Co)": "heavy_metals_cobalt",
+            "Медь (Cu)": "heavy_metals_copper",
+            "Мышьяк (As)": "heavy_metals_arsenic",
+            "Никель (Ni)": "heavy_metals_nickel",
+            "Общий хром (Cr)": "heavy_metals_chromium",
+            "Свинец (Pb)": "heavy_metals_lead",
+            "Кадмий (Cd)": "heavy_metals_cadmium",
+            "Ртуть (Hg)": "heavy_metals_mercury",
+            "Цинк (Zn)": "heavy_metals_zinc"
+        }
+
+        # Если это тяжелый металл
+        if substance_name in heavy_metals_map:
+            return heavy_metals_map[substance_name]
+
+        # Для остальных веществ
+        env_str = "water" if environment == TestEnvironment.WATER else "air"
+        return f"chemical_{env_str}_{substance_name.lower().replace(' ', '_').replace('(', '').replace(')', '').replace(',', '')}"
+
+    def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[TestRequirement]:
         """Создает требование из справочника"""
         if test_id not in self.test_reference:
             logger.warning(f"Test {test_id} not found in reference")
@@ -388,17 +410,9 @@ class RulesEngine:
             category=category
         )
 
-    def _create_chemical_requirement(self, substance: Dict[str, Any], environment: TestEnvironment) -> Optional[
-        TestRequirement]:
+    def _create_chemical_requirement(self, substance: Dict[str, Any], environment: TestEnvironment) -> Optional[TestRequirement]:
         """
         Создает требование для химического вещества с нормативом из material_rules.json
-
-        Args:
-            substance: Словарь с данными о веществе (name, norm, unit)
-            environment: Среда испытаний
-
-        Returns:
-            Optional[TestRequirement]: Требование или None если нет норматива
         """
         norm_value = substance.get("norm")
         if norm_value is None or norm_value == "not_allowed":
@@ -407,7 +421,9 @@ class RulesEngine:
         unit = substance.get("unit", 'мг/дм³' if environment == TestEnvironment.WATER else 'мг/м³')
         substance_name = substance.get("name", "Неизвестное вещество")
 
-        # Создаем норматив
+        # Определяем ID для поиска метода
+        test_id = self._get_test_id_for_substance(substance_name, environment)
+
         try:
             norm = TestNorm(
                 value=float(norm_value) if isinstance(norm_value, (int, float)) else 0,
@@ -418,7 +434,7 @@ class RulesEngine:
             norm = None
 
         return TestRequirement(
-            id=f"chemical_{environment.value}_{substance_name.lower().replace(' ', '_')}",
+            id=test_id,
             name=substance_name,
             unit=unit,
             appendix="3",
@@ -468,7 +484,7 @@ class RulesEngine:
 
         # Признаки 1-го слоя
         layer_1_keywords = ["белье", "нательное", "постельное", "корсет", "купальн",
-                            "носки", "чулки", "колготки", "платок", "носовой"]
+                           "носки", "чулки", "колготки", "платок", "носовой"]
 
         # Признаки 3-го слоя
         layer_3_keywords = ["пальто", "куртка", "плащ", "полупальто", "на подкладке"]
@@ -484,8 +500,7 @@ class RulesEngine:
         # По умолчанию 2-й слой
         return Layer.SECOND
 
-    def _determine_environment_for_group(self, group: ProductGroup, product: ProductCharacteristics) -> Optional[
-        TestEnvironment]:
+    def _determine_environment_for_group(self, group: ProductGroup, product: ProductCharacteristics) -> Optional[TestEnvironment]:
         """Определяет среду испытаний для группы продукции"""
         if group == ProductGroup.FOOTWEAR:
             # Для обуви определяем по подтипу

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "description": "Справочник показателей испытаний с расшифровкой",
-  "last_updated": "2026-07-31",
+  "last_updated": "2026-08-09",
   "tests": {
     "hygroscopicity": {
       "name": "Гигроскопичность",
@@ -32,19 +32,12 @@
       "description": "Электрическое поле на поверхности изделия",
       "norm": {"value": 15, "operator": "not_more"}
     },
-    "formaldehyde_75": {
-      "name": "Содержание свободного формальдегида",
-      "unit": "мкг/г",
-      "appendix": "2",
-      "description": "Для одежды 1-го слоя, внутренних слоев обуви, домашней и пляжной обуви",
-      "norm": {"value": 75, "operator": "not_more"}
-    },
-    "formaldehyde_300": {
-      "name": "Содержание свободного формальдегида",
-      "unit": "мкг/г",
-      "appendix": "2",
-      "description": "Для одежды 2-го и 3-го слоев, остальных изделий",
-      "norm": {"value": 300, "operator": "not_more"}
+    "odor_intensity": {
+      "name": "Интенсивность запаха",
+      "unit": "балл",
+      "appendix": "ст.4 п.3",
+      "description": "Интенсивность запаха продукции в естественных условиях",
+      "norm": {"value": 2, "operator": "not_more"}
     },
     "toxicity_index_water": {
       "name": "Индекс токсичности в водной среде",
@@ -60,12 +53,19 @@
       "description": "Интегральный показатель общей острой токсичности (воздушная среда)",
       "norm": {"value": "80-120", "operator": "range"}
     },
-    "odor_intensity": {
-      "name": "Интенсивность запаха",
-      "unit": "балл",
-      "appendix": "ст.4 п.3",
-      "description": "Интенсивность запаха продукции в естественных условиях",
-      "norm": {"value": 2, "operator": "not_more"}
+    "formaldehyde_75": {
+      "name": "Содержание свободного формальдегида",
+      "unit": "мкг/г",
+      "appendix": "2",
+      "description": "Для одежды 1-го слоя, внутренних слоев обуви, домашней и пляжной обуви",
+      "norm": {"value": 75, "operator": "not_more"}
+    },
+    "formaldehyde_300": {
+      "name": "Содержание свободного формальдегида",
+      "unit": "мкг/г",
+      "appendix": "2",
+      "description": "Для одежды 2-го и 3-го слоев, остальных изделий",
+      "norm": {"value": 300, "operator": "not_more"}
     },
     "color_fastness_sweat": {
       "name": "Устойчивость окраски к поту",
@@ -117,6 +117,13 @@
       "appendix": "6, 8",
       "description": "Стойкость окраски при мокром трении",
       "norm": {"value": 3, "operator": "not_less"}
+    },
+    "color_fastness_sea_water": {
+      "name": "Устойчивость окраски к морской воде",
+      "unit": "балл",
+      "appendix": "2",
+      "description": "Стойкость окраски при воздействии морской воды (для купальных изделий)",
+      "norm": {"value": 4, "operator": "not_less"}
     },
     "chemical_water_environment": {
       "name": "Химические показатели (водная среда)",
@@ -194,12 +201,160 @@
       "description": "Для валяной обуви и войлочных изделий",
       "norm": {"value": 0.7, "operator": "not_more"}
     },
-    "color_fastness_sea_water": {
-      "name": "Устойчивость окраски к морской воде",
-      "unit": "балл",
+    "water_absorption": {
+      "name": "Водопоглощение",
+      "unit": "%",
       "appendix": "2",
-      "description": "Стойкость окраски при воздействии морской воды (для купальных изделий)",
-      "norm": {"value": 4, "operator": "not_less"}
+      "description": "Способность материала поглощать воду"
+    },
+    "capillarity": {
+      "name": "Капиллярность",
+      "unit": "мм",
+      "appendix": "2",
+      "description": "Способность материала поднимать воду по капиллярам"
+    },
+    "chemical_water_vinyl_acetate": {
+      "name": "Винилацетат (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание винилацетата в водной среде"
+    },
+    "volatile_air_vinyl_chloride": {
+      "name": "Винилхлорид (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": "4",
+      "description": "Содержание винилхлорида в воздушной среде"
+    },
+    "chemical_water_dibutyl_phthalate": {
+      "name": "Дибутилфталат (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание дибутилфталата в водной среде"
+    },
+    "volatile_air_dibutyl_phthalate": {
+      "name": "Дибутилфталат (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": "4",
+      "description": "Содержание дибутилфталата в воздушной среде"
+    },
+    "volatile_air_dimethylterephthalate": {
+      "name": "Диметилтерефталат (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": "4",
+      "description": "Содержание диметилтерефталата в воздушной среде"
+    },
+    "chemical_water_dioctyl_phthalate": {
+      "name": "Диоктилфталат (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание диоктилфталата в водной среде"
+    },
+    "volatile_air_dioctyl_phthalate": {
+      "name": "Диоктилфталат (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": "4",
+      "description": "Содержание диоктилфталата в воздушной среде"
+    },
+    "volatile_air_caprolactam": {
+      "name": "Е-капролактам (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": "4",
+      "description": "Содержание Е-капролактама в воздушной среде"
+    },
+    "volatile_air_hexamethylenediamine": {
+      "name": "Гексаметилендиамин (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": "4",
+      "description": "Содержание гексаметилендиамина в воздушной среде"
+    },
+    "volatile_air_ethylene_glycol": {
+      "name": "Этиленгликоль (воздушная среда)",
+      "unit": "мг/м³",
+      "appendix": "4",
+      "description": "Содержание этиленгликоля в воздушной среде"
+    },
+    "chemical_water_thiuram": {
+      "name": "Тиурам Е (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание тиурама Е в водной среде"
+    },
+    "heavy_metals_cadmium": {
+      "name": "Кадмий (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание кадмия в водной среде",
+      "norm": {"value": 0.001, "operator": "not_more"}
+    },
+    "heavy_metals_mercury": {
+      "name": "Ртуть (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание ртути в водной среде",
+      "norm": {"value": 0.0005, "operator": "not_more"}
+    },
+    "heavy_metals_zinc": {
+      "name": "Цинк (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание цинка в водной среде",
+      "norm": {"value": 0.1, "operator": "not_more"}
+    },
+    "heavy_metals_cobalt": {
+      "name": "Кобальт (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание кобальта в водной среде",
+      "norm": {"value": 4.0, "operator": "not_more"}
+    },
+    "heavy_metals_copper": {
+      "name": "Медь (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание меди в водной среде",
+      "norm": {"value": 50.0, "operator": "not_more"}
+    },
+    "heavy_metals_arsenic": {
+      "name": "Мышьяк (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание мышьяка в водной среде",
+      "norm": {"value": 1.0, "operator": "not_more"}
+    },
+    "heavy_metals_nickel": {
+      "name": "Никель (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание никеля в водной среде",
+      "norm": {"value": 4.0, "operator": "not_more"}
+    },
+    "heavy_metals_chromium": {
+      "name": "Общий хром (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание общего хрома в водной среде",
+      "norm": {"value": 2.0, "operator": "not_more"}
+    },
+    "heavy_metals_lead": {
+      "name": "Свинец (водная среда)",
+      "unit": "мг/дм³",
+      "appendix": "3",
+      "description": "Содержание свинца в водной среде",
+      "norm": {"value": 1.0, "operator": "not_more"}
+    },
+    "fur_ph": {
+      "name": "pH водной вытяжки кожевой ткани меха",
+      "unit": "",
+      "appendix": "8",
+      "description": "pH водной вытяжки кожевой ткани меха",
+      "norm": {"value": 3.5, "operator": "not_less"}
+    },
+    "fur_heat_resistance": {
+      "name": "Температура сваривания кожевой ткани меха",
+      "unit": "°C",
+      "appendix": "8",
+      "description": "Температура сваривания кожевой ткани меха",
+      "norm": {"value": 50, "operator": "not_less"}
     }
   }
 }
