@@ -76,7 +76,7 @@ NAME_MAPPING = {
     "volatile_air_benzene": ["Бензол"],
     "volatile_air_toluene": ["Толуол"],
     "volatile_air_vinyl_acetate": ["Винилацетат"],
-    "volatile_air_xylenes": ["Ксилолы"],
+    "volatile_air_xylenes": ["Ксилолы", "Ксилолы (смесь изомеров)"],
     "volatile_air_methyl_acrylate": ["Метилакрилат"],
     "volatile_air_methyl_methacrylate": ["Метилметакрилат"],
     "volatile_air_butyl_alcohol": ["Спирт бутиловый"],
@@ -91,16 +91,28 @@ NAME_MAPPING = {
     "volatile_air_hexamethylenediamine": ["Гексаметилендиамин"],
     "volatile_air_ethylene_glycol": ["Этиленгликоль"],
 
+    # ===== ЛЕТУЧИЕ ВЕЩЕСТВА (русские названия) =====
+    "volatile_метилакрилат": ["Метилакрилат"],
+    "volatile_метилметакрилат": ["Метилметакрилат"],
+    "volatile_стирол": ["Стирол"],
+    "volatile_ксилолы_(смесь_изомеров)": ["Ксилолы", "Ксилолы (смесь изомеров)"],
+    "volatile_винилацетат": ["Винилацетат"],
+    "volatile_спирт_метиловый": ["Спирт метиловый"],
+    "volatile_спирт_бутиловый": ["Спирт бутиловый"],
+    "volatile_фенол": ["Фенол"],
+    "volatile_толуол": ["Толуол"],
+    "volatile_ацетальдегид": ["Ацетальдегид"],
+
     # ===== ТЯЖЕЛЫЕ МЕТАЛЛЫ (водная среда) =====
-    "heavy_metals_cobalt": ["Кобальт", "Кобальт (водная)"],
-    "heavy_metals_copper": ["Медь", "Медь (водная)"],
-    "heavy_metals_arsenic": ["Мышьяк", "Мышьяк (водная)"],
-    "heavy_metals_nickel": ["Никель", "Никель (водная)"],
-    "heavy_metals_chromium": ["Общий хром", "Хром", "Общий хром (водная)", "Хром (водная)"],
-    "heavy_metals_lead": ["Свинец", "Свинец (водная)"],
-    "heavy_metals_cadmium": ["Кадмий", "Кадмий (водная)"],
-    "heavy_metals_mercury": ["Ртуть", "Ртуть (водная)"],
-    "heavy_metals_zinc": ["Цинк", "Цинк (водная)"],
+    "heavy_metals_cobalt": ["Кобальт", "Кобальт (Co)"],
+    "heavy_metals_copper": ["Медь", "Медь (Cu)"],
+    "heavy_metals_arsenic": ["Мышьяк", "Мышьяк (As)"],
+    "heavy_metals_nickel": ["Никель", "Никель (Ni)"],
+    "heavy_metals_chromium": ["Общий хром", "Общий хром (Cr)", "Хром", "Хром (Cr)"],
+    "heavy_metals_lead": ["Свинец", "Свинец (Pb)"],
+    "heavy_metals_cadmium": ["Кадмий", "Кадмий (Cd)"],
+    "heavy_metals_mercury": ["Ртуть", "Ртуть (Hg)"],
+    "heavy_metals_zinc": ["Цинк", "Цинк (Zn)"],
 
     # ===== ОБУВЬ =====
     "sole_attachment_strength": ["Прочность крепления подошвы", "Прочность крепления деталей низа"],
@@ -253,7 +265,7 @@ def build_mapping(csv_path: Path, output_path: Path) -> Dict:
     output_data = {
         "version": "1.0.0",
         "description": "Сопоставление ID показателей программы с названиями из таблицы методов",
-        "last_updated": "2026-08-09",
+        "last_updated": "2026-08-10",
         "mapping": sorted_result
     }
 

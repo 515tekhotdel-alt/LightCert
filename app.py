@@ -42,27 +42,22 @@ st.subheader("Экспертная система по сертификации 
 st.caption("ТР ТС 017/2011 \"О безопасности продукции легкой промышленности\"")
 st.divider()
 
-
 # Инициализация
 @st.cache_resource
 def init_engine():
     return RulesEngine()
 
-
 @st.cache_resource
 def init_aggregator():
     return ResultAggregator()
-
 
 @st.cache_resource
 def init_loader():
     return KnowledgeBaseLoader()
 
-
 @st.cache_resource
 def init_matcher():
     return ProductMatcher()
-
 
 @st.cache_resource
 def load_method_mapping():
@@ -74,12 +69,10 @@ def load_method_mapping():
                 data = json.load(f)
                 return data.get("mapping", {})
         else:
-            st.warning("Файл method_mapping.json не найден")
             return {}
     except Exception as e:
         st.warning(f"Не удалось загрузить методы: {e}")
         return {}
-
 
 try:
     engine = init_engine()
@@ -94,7 +87,6 @@ except Exception as e:
 # Инициализация состояния для отслеживания изменения названия
 if "last_product_name" not in st.session_state:
     st.session_state.last_product_name = ""
-
 
 # ============================================================
 # Функция обработки (определена ДО кнопок)
@@ -187,7 +179,6 @@ def process_product():
 
         st.success(f"✅ Найдено требований: {len(final_requirements)}")
 
-
 # ============================================================
 # Основная форма
 # ============================================================
@@ -196,7 +187,6 @@ st.header("🔍 Ввод характеристик продукции")
 # Поле ввода с автоподсказками и парсингом состава
 from src.engine.category_detector import CategoryDetector
 from src.engine.composition_parser import CompositionParser
-
 detector = CategoryDetector()
 parser = CompositionParser()
 
@@ -237,9 +227,8 @@ with col2:
             del st.session_state[key]
         st.rerun()
 
-
 # ============================================================
-# Отображение результатов
+# Отображение результатов с выбором методов
 # ============================================================
 def display_results():
     """Отображает результаты экспертизы"""
@@ -291,7 +280,6 @@ def display_results():
             items = requirements.get(key, [])
             if items:
                 for req in items:
-                    # Получаем метод для показателя
                     method_info = method_mapping.get(req.get("id", ""), {})
                     methods_list = method_info.get("methods", [])
                     method_str = "; ".join(methods_list) if methods_list else ""
@@ -348,7 +336,6 @@ def display_results():
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 key="excel_download"
             )
-
 
 if "result" in st.session_state:
     display_results()
