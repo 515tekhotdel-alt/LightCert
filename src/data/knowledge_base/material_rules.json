@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "description": "Правила по материалам для химических показателей (Приложение 3, 4, 7)",
-  "last_updated": "2026-08-10",
+  "last_updated": "2026-08-17",
   "materials": {
     "natural": {
       "name": "Натуральные из растительного сырья",
@@ -22,6 +22,7 @@
         "substances": [
           {"name": "Диметилтерефталат", "water": 1.5, "air": 0.01},
           {"name": "Ацетальдегид", "water": 0.2, "air": 0.01},
+          {"name": "Толуол", "water": 0.5, "air": 0.6},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},
           {"name": "Медь (Cu)", "water": 50.0, "air": null},
           {"name": "Мышьяк (As)", "water": 1.0, "air": null},
@@ -147,7 +148,7 @@
       "name": "Резиновые",
       "appendix_3": {
         "substances": [
-          {"name": "Тиурам E", "water": 0.5, "air": null},
+          {"name": "Тиурам Е", "water": 0.5, "air": null},
           {"name": "Диоктилфталат", "water": 2.0, "air": 0.02},
           {"name": "Дибутилфталат", "water": "not_allowed", "air": "not_allowed"},
           {"name": "Кобальт (Co)", "water": 4.0, "air": null},

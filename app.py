@@ -8,6 +8,13 @@ import sys
 import json
 from pathlib import Path
 
+# ==========================================
+# ОТКЛЮЧАЕМ ВСЕ ЛОГИ (добавьте эту секцию)
+# ==========================================
+from loguru import logger
+logger.remove()          # Убираем обработчики
+logger.disable("src")    # Отключаем логи из src
+
 # Добавляем путь к проекту
 sys.path.insert(0, str(Path(__file__).parent))
 

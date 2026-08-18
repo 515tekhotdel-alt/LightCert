@@ -275,7 +275,7 @@ class RulesEngine:
                                     req = self._create_chemical_requirement(substance, TestEnvironment.WATER)
                                     if req:
                                         requirements.append(req)
-                                        logger.info(f"    Added: {substance_name}")
+                                        logger.info(f"    Added: {substance_name} (ID: {test_id_chem})")
 
                         elif test_id == "chemical_air_environment":
                             logger.info(f"  Expanding chemical_air_environment for {product.material.value}")
@@ -292,7 +292,7 @@ class RulesEngine:
                                     req = self._create_chemical_requirement(substance, TestEnvironment.AIR)
                                     if req:
                                         requirements.append(req)
-                                        logger.info(f"    Added: {substance_name}")
+                                        logger.info(f"    Added: {substance_name} (ID: {test_id_chem})")
 
                         elif test_id == "volatile_substances":
                             logger.info(f"  Expanding volatile_substances for {product.material.value}")
@@ -301,13 +301,13 @@ class RulesEngine:
                             substances = appendix_4_data.get("substances", [])
                             logger.info(f"  Found {len(substances)} volatile substances")
                             for substance in substances:
-                                substance_id = f"volatile_{substance['name'].lower().replace(' ', '_')}"
+                                substance_id = f"volatile_{substance['name'].lower().replace(' ', '_').replace('(', '').replace(')', '').replace('ё', 'e')}"
                                 if substance_id not in test_ids:
                                     test_ids.add(substance_id)
                                     req = self._create_volatile_requirement(substance)
                                     if req:
                                         requirements.append(req)
-                                        logger.info(f"    Added volatile: {substance['name']}")
+                                        logger.info(f"    Added volatile: {substance['name']} (ID: {substance_id})")
 
                         else:
                             # Обычный тест
@@ -329,7 +329,7 @@ class RulesEngine:
                         logger.info(f"    Added formaldehyde: {test_id}")
 
         logger.info(f"Total requirements for {product.material.value}: {len(requirements)}")
-        logger.info(f"Requirements names: {[r.name for r in requirements]}")
+        logger.info(f"Requirements IDs: {[r.id for r in requirements]}")
         return requirements
 
     def _is_rule_applicable(self, rule, product: ProductCharacteristics, layer: Optional[Layer]) -> bool:
@@ -361,6 +361,7 @@ class RulesEngine:
     def _get_test_id_for_substance(self, substance_name: str, environment: TestEnvironment) -> str:
         """
         Определяет ID для химического вещества по его названию и среде
+        Использует транслитерацию для генерации латиницей
         """
         # Карта для тяжелых металлов
         heavy_metals_map = {
@@ -375,13 +376,47 @@ class RulesEngine:
             "Цинк (Zn)": "heavy_metals_zinc"
         }
 
-        # Если это тяжелый металл
         if substance_name in heavy_metals_map:
             return heavy_metals_map[substance_name]
 
-        # Для остальных веществ
+        # Карта транслитерации для всех веществ
+        translit_map = {
+            "Бензол": "benzene",
+            "Ацетальдегид": "acetaldehyde",
+            "Толуол": "toluene",
+            "Диметилтерефталат": "dimethylterephthalate",
+            "Ацетон": "acetone",
+            "Этиленгликоль": "ethylene_glycol",
+            "Акрилонитрил": "acrylonitrile",
+            "Диметилформамид": "dimethylformamide",
+            "Капролактам": "caprolactam",
+            "Гексаметилендиамин": "hexamethylenediamine",
+            "Винилацетат": "vinyl_acetate",
+            "Хлорэтэн (винилхлорид)": "vinyl_chloride",
+            "Толуилендиизоцианат": "toluenediisocyanate",
+            "Спирт метиловый": "methyl_alcohol",
+            "Спирт бутиловый": "butyl_alcohol",
+            "Фенол": "phenol",
+            "Стирол": "styrene",
+            "Метилакрилат": "methyl_acrylate",
+            "Метилметакрилат": "methyl_methacrylate",
+            "Ксилолы (смесь изомеров)": "xylenes",
+            "Тиурам Е": "thiuram",
+            "Тиурам E": "thiuram",
+            "Дибутилфталат": "dibutyl_phthalate",
+            "Диоктилфталат": "dioctyl_phthalate",
+            "Массовая доля водовымываемого хрома (VI)": "chromium_vi",
+            "Массовая доля водовымываемого хрома": "chromium_vi"
+        }
+
         env_str = "water" if environment == TestEnvironment.WATER else "air"
-        return f"chemical_{env_str}_{substance_name.lower().replace(' ', '_').replace('(', '').replace(')', '').replace(',', '')}"
+
+        if substance_name in translit_map:
+            return f"chemical_{env_str}_{translit_map[substance_name]}"
+
+        # Fallback: очищаем имя
+        clean_name = substance_name.lower().replace(' ', '_').replace('(', '').replace(')', '').replace(',', '').replace('ё', 'e')
+        return f"chemical_{env_str}_{clean_name}"
 
     def _create_test_requirement(self, test_id: str, environment: Optional[TestEnvironment]) -> Optional[TestRequirement]:
         """Создает требование из справочника"""
@@ -447,7 +482,7 @@ class RulesEngine:
     def _create_volatile_requirement(self, substance: Dict[str, Any]) -> TestRequirement:
         """Создает требование для летучего вещества из Приложения 4"""
         return TestRequirement(
-            id=f"volatile_{substance['name'].lower().replace(' ', '_')}",
+            id=f"volatile_{substance['name'].lower().replace(' ', '_').replace('(', '').replace(')', '').replace('ё', 'e')}",
             name=substance['name'],
             unit="мг/м³",
             appendix="4",

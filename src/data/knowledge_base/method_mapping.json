@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "description": "Сопоставление ID показателей программы с названиями из таблицы методов",
-  "last_updated": "2026-08-17",
+  "last_updated": "2026-08-18",
   "mapping": {
     "hygroscopicity": {
       "program_name": "hygroscopicity",
@@ -159,6 +159,12 @@
       "methods": ["МУК 4.1.3166-14"],
       "environment": "water"
     },
+    "chemical_air_acetaldehyde": {
+      "program_name": "chemical_air_acetaldehyde",
+      "table_names": ["Ацетальдегид"],
+      "methods": ["МУК 4.1.3170-14"],
+      "environment": "air"
+    },
     "volatile_air_acetaldehyde": {
       "program_name": "volatile_air_acetaldehyde",
       "table_names": ["Ацетальдегид"],
@@ -200,6 +206,12 @@
       "table_names": ["Толуол"],
       "methods": ["МУК 4.1.3166-14"],
       "environment": "water"
+    },
+    "chemical_air_toluene": {
+      "program_name": "chemical_air_toluene",
+      "table_names": ["Толуол"],
+      "methods": ["МУК 4.1.3167-14"],
+      "environment": "air"
     },
     "volatile_air_toluene": {
       "program_name": "volatile_air_toluene",
@@ -267,6 +279,12 @@
       "methods": ["МУК 4.1.3169-14"],
       "environment": "water"
     },
+    "chemical_air_dimethylterephthalate": {
+      "program_name": "chemical_air_dimethylterephthalate",
+      "table_names": ["Диметилтерефталат"],
+      "methods": ["МУК 4.1.3168-14"],
+      "environment": "air"
+    },
     "volatile_air_dimethylterephthalate": {
       "program_name": "volatile_air_dimethylterephthalate",
       "table_names": ["Диметилтерефталат"],
@@ -275,13 +293,13 @@
     },
     "chemical_water_caprolactam": {
       "program_name": "chemical_water_caprolactam",
-      "table_names": ["Е-капролактам"],
+      "table_names": ["Е-капролактам", "Капролактам"],
       "methods": ["МУК 4.1.1209-03"],
       "environment": "water"
     },
     "volatile_air_caprolactam": {
       "program_name": "volatile_air_caprolactam",
-      "table_names": ["Е-капролактам"],
+      "table_names": ["Е-капролактам", "Капролактам"],
       "methods": ["Инструкция 4.1.10-14-101-2005, п. 6.8"],
       "environment": "air"
     },
@@ -315,11 +333,23 @@
       "methods": ["МУК 4.1.3166-14"],
       "environment": "water"
     },
+    "volatile_air_acrylonitrile": {
+      "program_name": "volatile_air_acrylonitrile",
+      "table_names": ["Акрилонитрил"],
+      "methods": ["МУК 4.1.3167-14"],
+      "environment": "air"
+    },
     "chemical_water_dimethylformamide": {
       "program_name": "chemical_water_dimethylformamide",
       "table_names": ["Диметилформамид"],
       "methods": ["МУК 4.1.1206-03"],
       "environment": "water"
+    },
+    "volatile_air_dimethylformamide": {
+      "program_name": "volatile_air_dimethylformamide",
+      "table_names": ["Диметилформамид"],
+      "methods": ["МУК 4.1.3168-14"],
+      "environment": "air"
     },
     "chemical_water_dibutyl_phthalate": {
       "program_name": "chemical_water_dibutyl_phthalate",
@@ -347,8 +377,38 @@
     },
     "chemical_water_thiuram": {
       "program_name": "chemical_water_thiuram",
-      "table_names": ["Тиурам Е"],
+      "table_names": ["Тиурам Е", "Тиурам E"],
       "methods": ["Инструкция 4.1.10-15-92-2005"],
+      "environment": "water"
+    },
+    "chemical_water_vinyl_chloride": {
+      "program_name": "chemical_water_vinyl_chloride",
+      "table_names": ["Хлорэтэн", "Винилхлорид", "Хлорэтэн (винилхлорид)"],
+      "methods": ["МУК 4.1.3166-14"],
+      "environment": "water"
+    },
+    "chemical_water_toluenediisocyanate": {
+      "program_name": "chemical_water_toluenediisocyanate",
+      "table_names": ["Толуилендиизоцианат"],
+      "methods": ["МУК 4.1.3169-14"],
+      "environment": "water"
+    },
+    "volatile_air_toluenediisocyanate": {
+      "program_name": "volatile_air_toluenediisocyanate",
+      "table_names": ["Толуилендиизоцианат"],
+      "methods": ["МУК 4.1.3168-14"],
+      "environment": "air"
+    },
+    "chemical_water_methyl_alcohol": {
+      "program_name": "chemical_water_methyl_alcohol",
+      "table_names": ["Спирт метиловый"],
+      "methods": ["МУК 4.1.3166-14"],
+      "environment": "water"
+    },
+    "chemical_water_chromium_vi": {
+      "program_name": "chemical_water_chromium_vi",
+      "table_names": ["Массовая доля водовымываемого хрома", "Массовая доля водовымываемого хрома (VI)"],
+      "methods": ["ГОСТ 31280-2004, п.3.4"],
       "environment": "water"
     },
     "heavy_metals_cobalt": {
@@ -435,6 +495,12 @@
       "methods": ["МУК 4.1.3167-14"],
       "environment": "air"
     },
+    "volatile_ксилолы_смесь_изомеров": {
+      "program_name": "volatile_ксилолы_смесь_изомеров",
+      "table_names": ["Ксилолы", "Ксилолы (смесь изомеров)"],
+      "methods": ["МУК 4.1.3167-14"],
+      "environment": "air"
+    },
     "volatile_ксилолы_(смесь_изомеров)": {
       "program_name": "volatile_ксилолы_(смесь_изомеров)",
       "table_names": ["Ксилолы", "Ксилолы (смесь изомеров)"],
@@ -470,6 +536,24 @@
       "table_names": ["Толуол"],
       "methods": ["МУК 4.1.3167-14"],
       "environment": "air"
+    },
+    "chemical_water_environment": {
+      "program_name": "chemical_water_environment",
+      "table_names": ["Химическая безопасность (водная среда)", "Экстрагируемые вещества", "Химические показатели (водная среда)"],
+      "methods": ["См. конкретные вещества (разворачивается в rules_engine.py)"],
+      "environment": "water"
+    },
+    "chemical_air_environment": {
+      "program_name": "chemical_air_environment",
+      "table_names": ["Химическая безопасность (воздушная среда)"],
+      "methods": ["См. конкретные вещества (разворачивается в rules_engine.py)"],
+      "environment": "air"
+    },
+    "volatile_substances": {
+      "program_name": "volatile_substances",
+      "table_names": ["Летучие химические вещества", "Приложение 4"],
+      "methods": ["См. конкретные вещества (разворачивается в rules_engine.py)"],
+      "environment": null
     }
   }
 }
