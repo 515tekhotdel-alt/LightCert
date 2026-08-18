@@ -2,15 +2,13 @@
 Сервис для экспорта результатов в Word и Excel
 """
 
-from typing import Dict, Any
+from typing import Dict, Any, List
 from io import BytesIO
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
+from docx.shared import Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
-from openpyxl.utils import get_column_letter
-import streamlit as st
 import json
 from pathlib import Path
 
@@ -19,8 +17,14 @@ class ExportService:
     """Сервис для экспорта результатов"""
 
     @staticmethod
-    def _get_method_for_test(test_id: str) -> str:
-        """Получает метод для показателя из method_mapping.json"""
+    def _get_method_for_test(test_id: str, req_methods: List[str] = None) -> str:
+        """Получает метод для показателя"""
+
+        # Если метод уже есть в requirement, используем его
+        if req_methods:
+            return "; ".join(req_methods)
+
+        # Иначе берем из method_mapping.json
         try:
             path = Path(__file__).parent.parent / "data" / "knowledge_base" / "method_mapping.json"
             if path.exists():
@@ -37,13 +41,7 @@ class ExportService:
     @staticmethod
     def to_word(result_data: Dict[str, Any]) -> BytesIO:
         """
-        Экспортирует результаты в Word (.docx)
-
-        Args:
-            result_data: Агрегированный результат
-
-        Returns:
-            BytesIO: Буфер с документом Word
+        Экспортирует результаты в Word (.docx) с таблицей
         """
         doc = Document()
 
@@ -65,7 +63,7 @@ class ExportService:
 
         doc.add_paragraph("")
 
-        # Требования с методами
+        # Требования с методами в виде таблицы
         requirements = result_data.get("requirements", {})
 
         category_names = {
@@ -76,21 +74,57 @@ class ExportService:
         }
 
         for category, items in requirements.items():
-            if items:
-                doc.add_heading(category_names.get(category, category), level=2)
-                for item in items:
-                    p = doc.add_paragraph(style='List Bullet')
-                    p.add_run(f"{item.get('name', '')}")
-                    if item.get('unit'):
-                        p.add_run(f" ({item.get('unit', '')})")
-                    if item.get('appendix'):
-                        p.add_run(f" — {item.get('appendix', '')}")
-                    # Добавляем метод
-                    test_id = item.get('id', '')
-                    if test_id:
-                        method = ExportService._get_method_for_test(test_id)
-                        if method:
-                            p.add_run(f"\n   Метод: {method}")
+            if not items:
+                continue
+
+            doc.add_heading(category_names.get(category, category), level=2)
+
+            # Создаем таблицу (5 колонок)
+            table = doc.add_table(rows=1, cols=5)
+            table.autofit = False
+            table.allow_autofit = False
+
+            # Устанавливаем ширину колонок
+            for cell in table.columns[0].cells:
+                cell.width = Inches(0.5)
+            for cell in table.columns[1].cells:
+                cell.width = Inches(3.0)
+            for cell in table.columns[2].cells:
+                cell.width = Inches(1.0)
+            for cell in table.columns[3].cells:
+                cell.width = Inches(1.5)
+            for cell in table.columns[4].cells:
+                cell.width = Inches(3.0)
+
+            # Заголовки
+            header_cells = table.rows[0].cells
+            headers = ["№", "Показатель", "Единица", "Норматив", "Метод"]
+            for i, header in enumerate(headers):
+                header_cells[i].text = header
+                header_cells[i].paragraphs[0].runs[0].bold = True
+                header_cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+            # Данные
+            for idx, item in enumerate(items, 1):
+                row_cells = table.add_row().cells
+
+                row_cells[0].text = str(idx)
+                row_cells[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                row_cells[1].text = item.get('name', '')
+
+                row_cells[2].text = item.get('unit', '—')
+                row_cells[2].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                row_cells[3].text = item.get('appendix', '—')
+                row_cells[3].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+
+                test_id = item.get('id', '')
+                req_methods = item.get('methods', []) if isinstance(item, dict) else []
+                method = ExportService._get_method_for_test(test_id, req_methods)
+                row_cells[4].text = method if method else '—'
+
+            doc.add_paragraph("")
 
         # Примечания
         if result_data.get("notes"):
@@ -98,7 +132,6 @@ class ExportService:
             for note in result_data.get("notes", []):
                 doc.add_paragraph(note, style='List Bullet')
 
-        # Сохраняем в буфер
         buffer = BytesIO()
         doc.save(buffer)
         buffer.seek(0)
@@ -108,19 +141,12 @@ class ExportService:
     def to_excel(result_data: Dict[str, Any]) -> BytesIO:
         """
         Экспортирует результаты в Excel (.xlsx)
-
-        Args:
-            result_data: Агрегированный результат
-
-        Returns:
-            BytesIO: Буфер с документом Excel
         """
         wb = Workbook()
 
         # Стили
-        header_font = Font(bold=True, size=12)
-        header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
         header_font_white = Font(bold=True, size=12, color="FFFFFF")
+        header_fill = PatternFill(start_color="4472C4", end_color="4472C4", fill_type="solid")
         border = Border(
             left=Side(style='thin'),
             right=Side(style='thin'),
@@ -156,10 +182,9 @@ class ExportService:
         ws1.column_dimensions['A'].width = 25
         ws1.column_dimensions['B'].width = 40
 
-        # Лист 2: Требования с методами
+        # Лист 2: Требования
         ws2 = wb.create_sheet("Требования")
 
-        # Заголовки
         headers = ["Категория", "Показатель", "Единица", "Норматив", "Среда", "Метод"]
         for col_idx, header in enumerate(headers, 1):
             cell = ws2.cell(row=1, column=col_idx, value=header)
@@ -168,10 +193,8 @@ class ExportService:
             cell.border = border
             cell.alignment = Alignment(horizontal='center')
 
-        # Данные
         row_idx = 2
         requirements = result_data.get("requirements", {})
-
         category_names = {
             "biological": "Биологические",
             "chemical": "Химические",
@@ -182,7 +205,8 @@ class ExportService:
         for category, items in requirements.items():
             for item in items:
                 test_id = item.get('id', '')
-                method = ExportService._get_method_for_test(test_id)
+                req_methods = item.get('methods', []) if isinstance(item, dict) else []
+                method = ExportService._get_method_for_test(test_id, req_methods)
 
                 ws2.cell(row=row_idx, column=1, value=category_names.get(category, category)).border = border
                 ws2.cell(row=row_idx, column=2, value=item.get("name", "")).border = border
@@ -192,7 +216,6 @@ class ExportService:
                 ws2.cell(row=row_idx, column=6, value=method).border = border
                 row_idx += 1
 
-        # Настройка ширины колонок
         ws2.column_dimensions['A'].width = 20
         ws2.column_dimensions['B'].width = 40
         ws2.column_dimensions['C'].width = 15
@@ -212,7 +235,6 @@ class ExportService:
                 ws3.cell(row=idx, column=1, value=note)
                 ws3.cell(row=idx, column=1).alignment = Alignment(wrap_text=True)
 
-        # Сохраняем в буфер
         buffer = BytesIO()
         wb.save(buffer)
         buffer.seek(0)

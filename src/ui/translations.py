@@ -49,6 +49,13 @@ CATEGORY_NAMES_RU_TESTS = {
     "other": "Прочие"
 }
 
+# Переводы типов изделий
+PRODUCT_TYPE_NAMES_RU = {
+    "": "Автоопределение",
+    "knit": "Трикотажное",
+    "woven": "Швейное (тканое)"
+}
+
 # Опции для выбора группы в UI
 GROUP_OPTIONS = {
     "": "Автоопределение",
@@ -93,3 +100,7 @@ def get_cert_type_ru(cert_type: str) -> str:
 def get_category_name_ru_tests(category_value: str) -> str:
     """Возвращает название категории показателя на русском"""
     return CATEGORY_NAMES_RU_TESTS.get(category_value, category_value)
+
+def get_product_type_ru(product_type: str) -> str:
+    """Возвращает название типа изделия на русском"""
+    return PRODUCT_TYPE_NAMES_RU.get(product_type, product_type)

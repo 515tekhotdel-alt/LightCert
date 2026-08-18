@@ -180,6 +180,120 @@ class RulesEngine:
         # Если не найдено, пробуем через старый матчер
         return self.matcher.suggest_categories(product_name, limit)
 
+    def _determine_product_type(self, product_name: str) -> Optional[str]:
+        """
+        Определяет тип изделия (трикотаж/швейное) по названию
+        Использует pymorphy3 для нормализации слов
+
+        Returns:
+            "knit" - трикотажное
+            "woven" - швейное (тканое)
+            None - не удалось определить
+        """
+        if not product_name:
+            return None
+
+        # Получаем нормализованные слова через CategoryDetector
+        normalized_words = self.category_detector.get_normalized_words(product_name)
+
+        # Расширенные списки ключевых слов
+        knit_keywords = [
+            "трикотаж", "вязан", "свитер", "джемпер", "пуловер",
+            "фуфайка", "майка", "колготки", "носки", "чулки",
+            "гетры", "водолазка", "лонгслив", "топ", "ползунки", "распашонка",
+            "кардиган", "болеро", "кальсоны"
+        ]
+
+        woven_keywords = [
+            "пальто", "плащ", "блузка", "брюки", "костюм",
+            "юбка", "пиджак", "жакет", "куртка", "платье",
+            "сарафан", "сорочка", "рубашка", "шорты", "джинсы",
+            "полупальто", "накидка", "манто", "китель", "мундир"
+        ]
+
+        # Проверяем каждое слово
+        for word in normalized_words:
+            word_lower = word.lower()
+            if word_lower in knit_keywords:
+                logger.info(f"Product type detected as 'knit' from word: {word}")
+                return "knit"
+            if word_lower in woven_keywords:
+                logger.info(f"Product type detected as 'woven' from word: {word}")
+                return "woven"
+
+        # Если не нашли по точному совпадению, проверяем вхождение
+        for word in normalized_words:
+            word_lower = word.lower()
+            for kw in knit_keywords:
+                if kw in word_lower or word_lower in kw:
+                    logger.info(f"Product type detected as 'knit' from partial match: {word} -> {kw}")
+                    return "knit"
+            for kw in woven_keywords:
+                if kw in word_lower or word_lower in kw:
+                    logger.info(f"Product type detected as 'woven' from partial match: {word} -> {kw}")
+                    return "woven"
+
+        logger.info(f"Product type not detected for: {product_name}")
+        return None
+
+    def _get_composition_methods(self, product: ProductCharacteristics) -> List[str]:
+        """
+        Подбирает методы для состава сырья в зависимости от:
+        - типа изделия (трикотаж/швейное)
+        - состава волокон (из выбранных материалов)
+        """
+        methods = []
+        product_name_lower = product.name.lower()
+
+        # 1. Определяем тип изделия
+        product_type = product.product_type
+        if product_type is None or product_type == "":
+            # Пытаемся определить автоматически
+            product_type = self._determine_product_type(product.name)
+            logger.info(f"Auto-detected product type for '{product.name}': {product_type}")
+
+        # 2. Добавляем метод в зависимости от типа
+        if product_type == "knit":
+            methods.append("ГОСТ 30387-95 - применяем для изделий трикотажных")
+        else:
+            # Для швейных или если тип не определен (по умолчанию швейное)
+            methods.append("ГОСТ ISO 1833-1-2011 - применяем для изделий швейных как общий ГОСТ + добавляем частный ГОСТ")
+
+        # 3. Определяем материалы из состава
+        # Получаем материалы из продукта и из парсера
+        materials = []
+        if product.material:
+            materials.append(product.material.value)
+
+        # Также пробуем распарсить название
+        from src.engine.composition_parser import CompositionParser
+        parser = CompositionParser()
+        _, parsed_materials = parser.extract_and_parse(product.name)
+        materials.extend(parsed_materials)
+
+        # Удаляем дубликаты
+        materials = list(set(materials))
+        logger.info(f"Detected materials for composition methods: {materials}")
+
+        # 4. Добавляем методы для найденных материалов
+        material_methods = {
+            "natural": "ГОСТ ISO 1833-11-2011 - применяем для изделий в составе которых есть натуральные волокна",
+            "polyamide": "ГОСТ ISO 1833-7-2011 - применяем для изделий в составе которых есть полиамидные волокна",
+            "polyurethane": "ГОСТ ISO 1833-20-2014 - применяем для изделий в составе которых есть полиуретановые волокна",
+            "polyester": "ГОСТ ISO 1833-24-2013 - применяем для изделий в составе которых есть полиэфирные волокна",
+            "viscose_acetate": "ГОСТ ISO 1833-5-2011 - применяем для изделий в составе которых есть искусственные волокна"
+        }
+
+        for mat in materials:
+            if mat in material_methods:
+                methods.append(material_methods[mat])
+
+        # 5. Добавляем базовый метод для швейных, если он еще не добавлен
+        # (он уже добавлен в пункте 2)
+
+        logger.info(f"Composition methods for '{product.name}': {methods}")
+        return methods
+
     def _build_requirements(
         self,
         product: ProductCharacteristics,
@@ -214,10 +328,12 @@ class RulesEngine:
                                 logger.info(f"    Added base test: {test_id}")
                         continue
 
-                    # Состав сырья - без среды
+                    # Состав сырья - с динамическим подбором методов
                     if test_id == "composition_check":
                         if test_id not in test_ids:
                             test_ids.add(test_id)
+                            # Получаем методы для состава
+                            comp_methods = self._get_composition_methods(product)
                             req = TestRequirement(
                                 id=test_id,
                                 name="Состав сырья",
@@ -225,10 +341,11 @@ class RulesEngine:
                                 appendix="ст.11 п.2",
                                 description="Соответствие фактического процентного состава сырья указанному в маркировке",
                                 environment=None,
-                                category="other"
+                                category="other",
+                                methods=comp_methods
                             )
                             requirements.append(req)
-                            logger.info(f"    Added composition_check")
+                            logger.info(f"    Added composition_check with {len(comp_methods)} methods")
                         continue
 
                     # Индекс токсичности и интенсивность запаха - без среды

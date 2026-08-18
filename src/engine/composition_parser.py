@@ -194,16 +194,27 @@ class CompositionParser:
     def extract_and_parse(self, text: str) -> Tuple[str, List[str]]:
         """
         Извлекает название и состав, парсит материалы
-
-        Args:
-            text: Полный текст
-
-        Returns:
-            Tuple[str, List[str]]: (название_продукции, список_типов_материалов)
+        Ищет материалы как в составе, так и во всем тексте
         """
         product_name = self.extract_product_name(text)
         composition = self.extract_composition(text)
-        materials = self.parse_composition(composition) if composition else []
+
+        # Сначала пробуем найти материалы в составе
+        materials = []
+        if composition:
+            materials = self.parse_composition(composition)
+
+        # Если в составе не нашли — ищем во всем тексте
+        if not materials:
+            materials = self.parse_composition(text)
+
+        # Если всё еще не нашли — пробуем по отдельным словам
+        if not materials:
+            text_lower = text.lower()
+            for keyword, material_type in self._reverse_map.items():
+                if keyword in text_lower:
+                    materials.append(material_type)
+                    break  # Нашли хотя бы один материал
 
         logger.info(f"Extracted: name='{product_name}', materials={materials}")
         return product_name, materials

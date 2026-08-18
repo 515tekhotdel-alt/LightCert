@@ -62,6 +62,10 @@ class ProductCharacteristics(BaseModel):
     group: Optional[ProductGroup] = Field(None, description="Группа продукции")
     layer: Optional[Layer] = Field(None, description="Слой одежды")
     material: Optional[MaterialType] = Field(None, description="Тип материала")
+    product_type: Optional[str] = Field(
+        None,
+        description="Тип изделия: knit (трикотажное) / woven (швейное) / None (автоопределение)"
+    )
     is_sport: bool = Field(False, description="Спортивное назначение")
     is_table_linen: bool = Field(False, description="Столовое/кухонное белье")
     is_denim_dark: bool = Field(False, description="Джинсовая ткань темного тона")
@@ -105,6 +109,7 @@ class TestRequirement(BaseModel):
     environment: Optional[TestEnvironment] = Field(None, description="Среда испытаний")
     is_required: bool = True
     category: Literal["biological", "chemical", "mechanical", "other"] = "other"
+    methods: List[str] = Field(default_factory=list, description="Методы испытаний для данного показателя")
 
 
 class TestResult(BaseModel):

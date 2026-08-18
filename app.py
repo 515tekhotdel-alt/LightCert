@@ -8,13 +8,6 @@ import sys
 import json
 from pathlib import Path
 
-# ==========================================
-# ОТКЛЮЧАЕМ ВСЕ ЛОГИ (добавьте эту секцию)
-# ==========================================
-from loguru import logger
-logger.remove()          # Убираем обработчики
-logger.disable("src")    # Отключаем логи из src
-
 # Добавляем путь к проекту
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -91,7 +84,7 @@ except Exception as e:
     st.error(f"Ошибка инициализации: {e}")
     st.stop()
 
-# Инициализация состояния для отслеживания изменения названия
+# Инициализация состояния
 if "last_product_name" not in st.session_state:
     st.session_state.last_product_name = ""
 
@@ -127,6 +120,7 @@ def process_product():
                 "name": product_name,
                 "material": material,
                 "group": group,
+                "product_type": product_type if product_type else None,
                 "is_sport": params.get("is_sport", False),
                 "is_summer": params.get("is_summer", False),
                 "is_table_linen": params.get("is_table_linen", False),
@@ -203,7 +197,7 @@ all_keywords.extend(detector.get_all_keywords())
 all_keywords = sorted(set(all_keywords))
 
 # Рендерим форму ввода
-product_name, group, layer, selected_materials, auto_materials = render_product_input(matcher, all_keywords)
+product_name, group, layer, selected_materials, auto_materials, product_type = render_product_input(matcher, all_keywords)
 
 # Автосброс результатов при изменении названия продукции
 if product_name != st.session_state.last_product_name:
@@ -229,9 +223,23 @@ with col1:
 
 with col2:
     if st.button("🔄 Сброс", use_container_width=True):
-        # Очищаем все состояние
-        for key in list(st.session_state.keys()):
-            del st.session_state[key]
+        # Очищаем только нужные ключи
+        keys_to_clear = [
+            "product_name_input",
+            "selected_product",
+            "auto_materials",
+            "auto_product_type",
+            "last_parsed_name",
+            "last_parsed_materials",
+            "result",
+            "aggregated",
+            "materials",
+            "product_name",
+            "last_product_name"
+        ]
+        for key in keys_to_clear:
+            if key in st.session_state:
+                del st.session_state[key]
         st.rerun()
 
 # ============================================================
@@ -256,9 +264,12 @@ def display_results():
             table_data = []
             for req in result.requirements:
                 # Получаем метод для показателя
-                method_info = method_mapping.get(req.id, {})
-                methods_list = method_info.get("methods", [])
-                method_str = "; ".join(methods_list) if methods_list else ""
+                if hasattr(req, 'methods') and req.methods:
+                    method_str = "; ".join(req.methods)
+                else:
+                    method_info = method_mapping.get(req.id, {})
+                    methods_list = method_info.get("methods", [])
+                    method_str = "; ".join(methods_list) if methods_list else ""
 
                 row = {
                     "Показатель": req.name,
@@ -287,9 +298,13 @@ def display_results():
             items = requirements.get(key, [])
             if items:
                 for req in items:
-                    method_info = method_mapping.get(req.get("id", ""), {})
-                    methods_list = method_info.get("methods", [])
-                    method_str = "; ".join(methods_list) if methods_list else ""
+                    # Получаем метод для показателя
+                    if req.get('methods'):
+                        method_str = "; ".join(req.get('methods', []))
+                    else:
+                        method_info = method_mapping.get(req.get("id", ""), {})
+                        methods_list = method_info.get("methods", [])
+                        method_str = "; ".join(methods_list) if methods_list else ""
 
                     with st.container():
                         st.markdown(f"**{req['name']}**")
@@ -314,35 +329,41 @@ def display_results():
         else:
             st.info("Примечания отсутствуют")
 
-    # Кнопки экспорта
+    # ============================================================
+    # Кнопки экспорта (прямое скачивание без промежуточных кнопок)
+    # ============================================================
     st.divider()
     st.subheader("📤 Экспорт результатов")
 
     col1, col2 = st.columns(2)
 
     with col1:
-        if st.button("📄 Экспорт в Word", use_container_width=True, type="primary"):
-            from src.services.export_service import ExportService
-            word_data = ExportService.to_word(aggregated)
-            st.download_button(
-                label="📥 Скачать .docx",
-                data=word_data,
-                file_name=f"result_{st.session_state.product_name}.docx",
-                mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                key="word_download"
-            )
+        # Word - прямое скачивание
+        from src.services.export_service import ExportService
+        word_data = ExportService.to_word(aggregated)
+        st.download_button(
+            label="📄 Экспорт в Word",
+            data=word_data,
+            file_name=f"result_{st.session_state.product_name}.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            key="word_download",
+            use_container_width=True,
+            type="primary"
+        )
 
     with col2:
-        if st.button("📊 Экспорт в Excel", use_container_width=True, type="primary"):
-            from src.services.export_service import ExportService
-            excel_data = ExportService.to_excel(aggregated)
-            st.download_button(
-                label="📥 Скачать .xlsx",
-                data=excel_data,
-                file_name=f"result_{st.session_state.product_name}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                key="excel_download"
-            )
+        # Excel - прямое скачивание
+        from src.services.export_service import ExportService
+        excel_data = ExportService.to_excel(aggregated)
+        st.download_button(
+            label="📊 Экспорт в Excel",
+            data=excel_data,
+            file_name=f"result_{st.session_state.product_name}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            key="excel_download",
+            use_container_width=True,
+            type="primary"
+        )
 
 if "result" in st.session_state:
     display_results()

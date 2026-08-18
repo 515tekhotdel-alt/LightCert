@@ -58,6 +58,12 @@ class ProductValidator:
         except ValueError:
             raise ValueError(f"Неверный тип материала: {data['material']}")
 
+        # Проверяем тип изделия (опционально)
+        product_type = data.get("product_type")
+        if product_type and product_type not in ["knit", "woven", ""]:
+            logger.warning(f"Unknown product_type: {product_type}, using None")
+            product_type = None
+
         # Создаем модель
         try:
             product = ProductCharacteristics(
@@ -65,6 +71,7 @@ class ProductValidator:
                 group=group,
                 layer=layer,
                 material=material,
+                product_type=product_type if product_type else None,
                 is_sport=data.get("is_sport", False),
                 is_table_linen=data.get("is_table_linen", False),
                 is_denim_dark=data.get("is_denim_dark", False),

@@ -95,7 +95,8 @@ class ResultAggregator:
             "id": req.id,
             "name": req.name,
             "category": req.category,
-            "description": req.description or ""
+            "description": req.description or "",
+            "methods": req.methods if hasattr(req, 'methods') and req.methods else []  # ← ДОБАВЛЕНО
         }
 
         if req.unit:
@@ -137,15 +138,7 @@ class ResultAggregator:
         }
 
     def to_markdown(self, result: TestResult) -> str:
-        """
-        Преобразует результат в Markdown-формат
-
-        Args:
-            result: Результат подбора показателей
-
-        Returns:
-            str: Markdown-текст
-        """
+        """Преобразует результат в Markdown-формат"""
         lines = []
 
         # Заголовок
@@ -185,6 +178,9 @@ class ResultAggregator:
                         lines.append(f"  - Норматив: {req['appendix']}")
                     if req.get('description'):
                         lines.append(f"  - Описание: {req['description']}")
+                    # Добавляем методы
+                    if req.get('methods'):
+                        lines.append(f"  - Методы: {'; '.join(req['methods'])}")
                 lines.append("")
 
         # Примечания
@@ -197,15 +193,7 @@ class ResultAggregator:
         return "\n".join(lines)
 
     def to_dataframe(self, result: TestResult):
-        """
-        Преобразует результат в pandas DataFrame
-
-        Args:
-            result: Результат подбора показателей
-
-        Returns:
-            pandas.DataFrame: DataFrame с требованиями
-        """
+        """Преобразует результат в pandas DataFrame"""
         try:
             import pandas as pd
 
@@ -217,7 +205,8 @@ class ResultAggregator:
                     "Категория": req.category,
                     "Единица": req.unit or "",
                     "Приложение": req.appendix or "",
-                    "Среда": req.environment.value if req.environment else ""
+                    "Среда": req.environment.value if req.environment else "",
+                    "Методы": "; ".join(req.methods) if hasattr(req, 'methods') and req.methods else ""
                 }
                 data.append(row)
 
