@@ -42,6 +42,7 @@ class ExportService:
     def to_word(result_data: Dict[str, Any]) -> BytesIO:
         """
         Экспортирует результаты в Word (.docx) с таблицей
+        Ширина колонок подстраивается под содержимое
         """
         doc = Document()
 
@@ -81,20 +82,24 @@ class ExportService:
 
             # Создаем таблицу (5 колонок)
             table = doc.add_table(rows=1, cols=5)
-            table.autofit = False
-            table.allow_autofit = False
 
-            # Устанавливаем ширину колонок
-            for cell in table.columns[0].cells:
-                cell.width = Inches(0.5)
-            for cell in table.columns[1].cells:
-                cell.width = Inches(3.0)
-            for cell in table.columns[2].cells:
-                cell.width = Inches(1.0)
-            for cell in table.columns[3].cells:
-                cell.width = Inches(1.5)
-            for cell in table.columns[4].cells:
-                cell.width = Inches(3.0)
+            # Автоподбор ширины
+            table.autofit = True
+            table.allow_autofit = True
+
+            # Устанавливаем ширину колонок в процентах от общей ширины
+            # Общая ширина 100%, распределяем по колонкам
+            col_widths = {
+                0: 5,    # № - 5%
+                1: 30,   # Показатель - 30%
+                2: 10,   # Единица - 10%
+                3: 15,   # Норматив - 15%
+                4: 40    # Метод - 40%
+            }
+
+            for col_idx, width_percent in col_widths.items():
+                for cell in table.columns[col_idx].cells:
+                    cell.width = Inches(width_percent * 6.5 / 100)
 
             # Заголовки
             header_cells = table.rows[0].cells

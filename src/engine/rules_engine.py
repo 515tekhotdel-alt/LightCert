@@ -196,42 +196,64 @@ class RulesEngine:
         # Получаем нормализованные слова через CategoryDetector
         normalized_words = self.category_detector.get_normalized_words(product_name)
 
-        # Расширенные списки ключевых слов
+        # Расширенные списки ключевых слов для трикотажа
         knit_keywords = [
             "трикотаж", "вязан", "свитер", "джемпер", "пуловер",
             "фуфайка", "майка", "колготки", "носки", "чулки",
             "гетры", "водолазка", "лонгслив", "топ", "ползунки", "распашонка",
-            "кардиган", "болеро", "кальсоны"
+            "кардиган", "болеро", "кальсоны", "тельняшка", "борцовка"
         ]
 
+        # Список ключевых слов для швейных изделий (только гарантированно швейные)
         woven_keywords = [
-            "пальто", "плащ", "блузка", "брюки", "костюм",
-            "юбка", "пиджак", "жакет", "куртка", "платье",
-            "сарафан", "сорочка", "рубашка", "шорты", "джинсы",
-            "полупальто", "накидка", "манто", "китель", "мундир"
+            # Явные указания типа
+            "швейное", "швейный", "швейная", "швейные", "тканое", "тканый",
+            # Белье постельное (всегда швейное)
+            "простыня", "наволочка", "пододеяльник", "пододеяльники", "белье постельное",
+            # Белье столовое (всегда швейное)
+            "скатерть", "салфетка", "полотенце",
+            # Текстильная галантерея (всегда швейная)
+            "штора", "гардина", "портьера", "занавеска", "покрывало", "плед",
+            # Одежда из тканых материалов (всегда швейная)
+            "пальто", "плащ", "брюки", "юбка", "блузка", "рубашка", "сорочка",
+            "пиджак", "жакет", "костюм", "платье", "сарафан", "халат", "фартук",
+            "комбинезон", "полукомбинезон", "боди"
         ]
 
         # Проверяем каждое слово
+        product_lower = product_name.lower()
+
+        # Сначала проверяем явные указания на швейное
         for word in normalized_words:
             word_lower = word.lower()
-            if word_lower in knit_keywords:
-                logger.info(f"Product type detected as 'knit' from word: {word}")
-                return "knit"
             if word_lower in woven_keywords:
                 logger.info(f"Product type detected as 'woven' from word: {word}")
                 return "woven"
+            if word_lower in knit_keywords:
+                logger.info(f"Product type detected as 'knit' from word: {word}")
+                return "knit"
 
-        # Если не нашли по точному совпадению, проверяем вхождение
+        # Проверяем вхождение для составных слов
         for word in normalized_words:
             word_lower = word.lower()
-            for kw in knit_keywords:
-                if kw in word_lower or word_lower in kw:
-                    logger.info(f"Product type detected as 'knit' from partial match: {word} -> {kw}")
-                    return "knit"
             for kw in woven_keywords:
                 if kw in word_lower or word_lower in kw:
                     logger.info(f"Product type detected as 'woven' from partial match: {word} -> {kw}")
                     return "woven"
+            for kw in knit_keywords:
+                if kw in word_lower or word_lower in kw:
+                    logger.info(f"Product type detected as 'knit' from partial match: {word} -> {kw}")
+                    return "knit"
+
+        # Дополнительная проверка по полному названию
+        for kw in woven_keywords:
+            if kw in product_lower:
+                logger.info(f"Product type detected as 'woven' from full name: {product_name} -> {kw}")
+                return "woven"
+        for kw in knit_keywords:
+            if kw in product_lower:
+                logger.info(f"Product type detected as 'knit' from full name: {product_name} -> {kw}")
+                return "knit"
 
         logger.info(f"Product type not detected for: {product_name}")
         return None
@@ -288,8 +310,8 @@ class RulesEngine:
             if mat in material_methods:
                 methods.append(material_methods[mat])
 
-        # 5. Добавляем базовый метод для швейных, если он еще не добавлен
-        # (он уже добавлен в пункте 2)
+        # 5. Удаляем дубликаты методов
+        methods = list(dict.fromkeys(methods))
 
         logger.info(f"Composition methods for '{product.name}': {methods}")
         return methods
