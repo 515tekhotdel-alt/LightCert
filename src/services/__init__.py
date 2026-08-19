@@ -1,5 +1,7 @@
 """
-Сервисы для бизнес-логики
+Сервисы для экспорта и обработки результатов
 """
 
-from .product_processor import ProductProcessor
+from .export_service import ExportService
+
+__all__ = ["ExportService"]

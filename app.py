@@ -175,8 +175,11 @@ def process_product():
 
         st.session_state.result = final_result
         st.session_state.aggregated = aggregator.aggregate(final_result)
+        # СОХРАНЯЕМ ВСЕ МАТЕРИАЛЫ (не только первый)
         st.session_state.materials = [MATERIAL_OPTIONS[m] for m in selected_materials]
+        st.session_state.material_types = selected_materials  # ← ДОБАВИТЬ для Excel
         st.session_state.product_name = product_name
+
 
         st.success(f"✅ Найдено требований: {len(final_requirements)}")
 
@@ -344,7 +347,7 @@ def display_results():
         st.download_button(
             label="📄 Экспорт в Word",
             data=word_data,
-            file_name=f"result_{st.session_state.product_name}.docx",
+            file_name=ExportService._generate_filename(st.session_state.product_name, "docx"),
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             key="word_download",
             use_container_width=True,
@@ -358,7 +361,7 @@ def display_results():
         st.download_button(
             label="📊 Экспорт в Excel",
             data=excel_data,
-            file_name=f"result_{st.session_state.product_name}.xlsx",
+            file_name=ExportService._generate_filename(st.session_state.product_name, "xlsx"),
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             key="excel_download",
             use_container_width=True,

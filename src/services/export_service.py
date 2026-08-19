@@ -11,6 +11,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 import json
 from pathlib import Path
+import re
+from datetime import datetime
 
 
 class ExportService:
@@ -39,10 +41,27 @@ class ExportService:
         return ""
 
     @staticmethod
+    def _generate_filename(product_name: str, extension: str) -> str:
+        """
+        Генерирует короткое имя файла:
+        - первые 3 слова из названия продукта
+        - дата и время (год-месяц-день_часы-минуты)
+        """
+        # Очищаем от лишних символов
+        clean_name = re.sub(r'[^\w\s]', '', product_name)
+        # Берем первые 3 слова
+        words = clean_name.split()
+        short_name = "_".join(words[:3]) if words else "result"
+
+        # Дата и время
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M")
+
+        return f"{short_name}_{timestamp}.{extension}"
+
+    @staticmethod
     def to_word(result_data: Dict[str, Any]) -> BytesIO:
         """
         Экспортирует результаты в Word (.docx) с таблицей
-        Ширина колонок подстраивается под содержимое
         """
         doc = Document()
 
@@ -50,13 +69,12 @@ class ExportService:
         title = doc.add_heading("Результаты экспертизы", 0)
         title.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-        # Информация о продукции
+        # Информация о продукции (без материалов)
         product = result_data.get("product", {})
         doc.add_heading("Основная информация", level=1)
         doc.add_paragraph(f"Продукция: {product.get('name', '')}")
         doc.add_paragraph(f"Группа: {product.get('group', '')}")
         doc.add_paragraph(f"Слой: {product.get('layer', '—')}")
-        doc.add_paragraph(f"Материал: {product.get('material', '')}")
 
         cert = result_data.get("certification", {})
         doc.add_paragraph(f"Форма оценки: {cert.get('type', '')}")
@@ -88,7 +106,6 @@ class ExportService:
             table.allow_autofit = True
 
             # Устанавливаем ширину колонок в процентах от общей ширины
-            # Общая ширина 100%, распределяем по колонкам
             col_widths = {
                 0: 5,    # № - 5%
                 1: 30,   # Показатель - 30%
@@ -168,7 +185,6 @@ class ExportService:
             ["Продукция", result_data.get("product", {}).get("name", "")],
             ["Группа", result_data.get("product", {}).get("group", "")],
             ["Слой", result_data.get("product", {}).get("layer", "—")],
-            ["Материал", result_data.get("product", {}).get("material", "")],
             ["Форма оценки", result_data.get("certification", {}).get("type", "")],
             ["Среда испытаний", result_data.get("certification", {}).get("environment", "—")]
         ]
@@ -227,18 +243,6 @@ class ExportService:
         ws2.column_dimensions['D'].width = 20
         ws2.column_dimensions['E'].width = 15
         ws2.column_dimensions['F'].width = 35
-
-        # Лист 3: Примечания
-        if result_data.get("notes"):
-            ws3 = wb.create_sheet("Примечания")
-            ws3.cell(row=1, column=1, value="Примечания").font = header_font_white
-            ws3.cell(row=1, column=1).fill = header_fill
-            ws3.cell(row=1, column=1).alignment = Alignment(horizontal='center')
-            ws3.column_dimensions['A'].width = 80
-
-            for idx, note in enumerate(result_data.get("notes", []), 2):
-                ws3.cell(row=idx, column=1, value=note)
-                ws3.cell(row=idx, column=1).alignment = Alignment(wrap_text=True)
 
         buffer = BytesIO()
         wb.save(buffer)
